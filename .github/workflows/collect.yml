@@ -11,6 +11,8 @@ concurrency:
 
 jobs:
   collect:
+    # Off until you set the repository variable COLLECTION_ENABLED=true (and the secrets).
+    if: ${{ vars.COLLECTION_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
