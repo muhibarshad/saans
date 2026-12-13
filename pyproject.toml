@@ -1,0 +1,75 @@
+[project]
+name = "saans"
+version = "0.1.0"
+description = "Saans: real-time PM2.5/AQI forecaster for Lahore and Punjab cities"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["saans-core", "saans-pipelines", "saans-api"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/core", "pipelines", "services/api"]
+
+[tool.uv.sources]
+saans-core = { workspace = true }
+saans-pipelines = { workspace = true }
+saans-api = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "respx>=0.21",
+    "ruff>=0.8",
+]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["packages/core/src", "pipelines/src", "services/api/src", "tests"]
+extend-exclude = ["apps/web"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",   # pycodestyle + pyflakes
+    "I",             # isort
+    "UP",            # pyupgrade
+    "B",             # bugbear
+    "SIM",           # simplify
+    "N",             # naming
+    "RUF",           # ruff-specific
+    "T20",           # no print()
+    "DTZ",           # timezone-aware datetimes only
+    "ASYNC",         # async pitfalls
+    "PTH",           # pathlib
+]
+ignore = ["RUF001", "RUF002", "RUF003"]  # allow µ / ³ in strings and comments
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["T20"]
+"packages/core/migrations/**" = ["N999"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["packages/core/src", "pipelines/src", "services/api/src", "tests"]
+warn_unreachable = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers"
+markers = ["db: needs the local Postgres from docker-compose"]
