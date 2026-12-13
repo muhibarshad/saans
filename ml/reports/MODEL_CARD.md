@@ -9,24 +9,24 @@ range. Meant for general public guidance (plan outdoor activity, masks, school r
 ## Data
 - Target: mean hourly PM2.5 across valid OpenAQ sensors within 25 km (US Embassy
   reference monitor, Clarity, AirGradient and Hawanama low-cost sensors), after dropping
-  broken sensors and per-hour outliers. Sensors kept: 22,
-  dropped: 4.
-- Labelled hours: 29084 from 2022-08-05 06:00:00+00:00 to 2026-12-13 07:00:00+00:00 (UTC).
+  broken sensors and per-hour outliers. Sensors kept: 74,
+  dropped: 11.
+- Labelled hours: 29245 from 2022-08-05 06:00:00+00:00 to 2026-12-13 09:00:00+00:00 (UTC).
 - Inputs: CAMS global PM2.5/PM10 (Open-Meteo), weather (Open-Meteo archive/forecast),
   calendar features, fire counts when FIRMS data exists.
-- Holdout: target hours after 2026-10-14 07:00:00+00:00 (UTC), untouched during selection.
+- Holdout: target hours after 2026-10-14 09:00:00+00:00 (UTC), untouched during selection.
 
 ## Holdout metrics (champion per horizon)
 
 | h | model | MAE | RMSE | R² | AQI acc | Unh. recall | persist. MAE | CAMS MAE | P10–P90 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | ridge | 13.2 | 19.3 | 0.95 | 0.88 | 1.00 | 15.9 | 72.6 | 78% |
-| 3 | ridge | 27.3 | 37.9 | 0.81 | 0.75 | 1.00 | 40.1 | 72.6 | 73% |
-| 6 | ridge | 34.7 | 47.4 | 0.71 | 0.68 | 1.00 | 66.2 | 72.6 | 63% |
-| 12 | ridge_tuned | 38.0 | 51.2 | 0.66 | 0.64 | 1.00 | 88.9 | 72.6 | 60% |
-| 24 | lightgbm_tuned | 38.6 | 52.2 | 0.64 | 0.66 | 1.00 | 53.6 | 72.6 | 74% |
-| 36 | lightgbm_tuned | 40.0 | 54.8 | 0.61 | 0.65 | 0.99 | 95.0 | 72.6 | 76% |
-| 48 | lightgbm_tuned | 39.9 | 54.8 | 0.61 | 0.65 | 1.00 | 61.5 | 72.6 | 74% |
+| 1 | linear | 11.3 | 16.6 | 0.96 | 0.88 | 0.99 | 14.3 | 68.7 | 74% |
+| 3 | ridge | 24.2 | 34.0 | 0.83 | 0.77 | 1.00 | 37.5 | 68.7 | 72% |
+| 6 | ridge | 31.3 | 43.2 | 0.73 | 0.70 | 1.00 | 62.4 | 68.7 | 65% |
+| 12 | ridge_tuned | 34.5 | 46.7 | 0.68 | 0.66 | 1.00 | 84.0 | 68.7 | 58% |
+| 24 | ridge_tuned | 35.3 | 47.6 | 0.67 | 0.67 | 1.00 | 47.7 | 68.7 | 54% |
+| 36 | random_forest_tuned | 37.8 | 51.9 | 0.61 | 0.65 | 1.00 | 90.4 | 68.7 | 54% |
+| 48 | random_forest_tuned | 37.1 | 51.0 | 0.62 | 0.66 | 1.00 | 57.6 | 68.7 | 58% |
 
 ## Limitations
 - **Historical inputs are not true forecasts.** Phase 1 stores the latest CAMS and

@@ -31,7 +31,10 @@ export function ChatView() {
   const sessionId = useRef<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [messages]);
+  useEffect(() => {
+    // Newer browsers return a Promise from scrollIntoView; an effect must return nothing.
+    void endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages]);
 
   async function ask(text: string) {
     const q = text.trim();

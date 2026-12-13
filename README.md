@@ -6,7 +6,7 @@ turns the result into plain advice in **Urdu and English**: on the web, through 
 assistant, and as email and phone alerts.
 
 Global models like CAMS run at ~45 km resolution and miss Lahore's smog badly (hold-out MAE
-73 µg/m³). Saans cuts the 24-hour-ahead error to **38.6 µg/m³: 47% better than CAMS and 28%
+69 µg/m³). Saans cuts the 24-hour-ahead error to **35.3 µg/m³: 49% better than CAMS and 26%
 better than "same as now"**.
 
 > Status: all four phases are built and tested locally; deployment is next
@@ -43,10 +43,10 @@ flowchart LR
 
 | Horizon | Champion | MAE µg/m³ | vs persistence | vs raw CAMS | P10–P90 coverage |
 | --- | --- | --- | --- | --- | --- |
-| 1 h | Ridge | 13.2 | −16% | −82% | 78% |
-| 6 h | Ridge | 34.7 | −48% | −52% | 63% |
-| 24 h | LightGBM (Optuna) | **38.6** | **−28%** | **−47%** | 74% |
-| 48 h | LightGBM (Optuna) | 39.9 | −35% | −45% | 74% |
+| 1 h | Linear | 11.3 | −21% | −84% | 74% |
+| 6 h | Ridge | 31.3 | −50% | −54% | 65% |
+| 24 h | Ridge (Optuna) | **35.3** | **−26%** | **−49%** | 54% |
+| 48 h | Random Forest (Optuna) | 37.1 | −36% | −46% | 58% |
 
 The 8 models compared were Linear, Ridge, Polynomial, SVR, Decision Tree, Random Forest,
 HistGradientBoosting and LightGBM. The champion was picked on walk-forward CV only, and the

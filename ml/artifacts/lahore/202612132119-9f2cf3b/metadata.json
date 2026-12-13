@@ -1,0 +1,558 @@
+{
+  "city": "lahore",
+  "version": "202612132119-9f2cf3b",
+  "git_sha": "9f2cf3b",
+  "features": [
+    "pm_lag_1",
+    "pm_lag_2",
+    "pm_lag_3",
+    "pm_lag_6",
+    "pm_lag_12",
+    "pm_lag_24",
+    "pm_lag_48",
+    "pm_lag_168",
+    "pm_roll_mean_6",
+    "pm_roll_std_6",
+    "pm_roll_max_6",
+    "pm_roll_mean_24",
+    "pm_roll_std_24",
+    "pm_roll_max_24",
+    "pm_roll_mean_72",
+    "pm_roll_std_72",
+    "pm_roll_max_72",
+    "n_sensors_lag_1",
+    "cams_pm25_target",
+    "cams_pm10_target",
+    "cams_pm25_t",
+    "cams_bias_t",
+    "temperature_2m_target",
+    "relative_humidity_2m_target",
+    "dew_point_2m_target",
+    "surface_pressure_target",
+    "precipitation_target",
+    "wind_speed_10m_target",
+    "boundary_layer_height_target",
+    "wind_dir_sin_target",
+    "wind_dir_cos_target",
+    "wind_speed_roll_24",
+    "hour_sin",
+    "hour_cos",
+    "doy_sin",
+    "doy_cos",
+    "day_of_week",
+    "is_weekend",
+    "smog_season",
+    "is_holiday"
+  ],
+  "train_range_utc": [
+    "2022-08-05 06:00:00+00:00",
+    "2026-12-13 09:00:00+00:00"
+  ],
+  "holdout_start_utc": "2026-10-14 09:00:00+00:00",
+  "champions": {
+    "1": "linear",
+    "3": "ridge",
+    "6": "ridge",
+    "12": "ridge_tuned",
+    "24": "ridge_tuned",
+    "36": "random_forest_tuned",
+    "48": "random_forest_tuned"
+  },
+  "tuned_params": {
+    "ridge": {
+      "alpha": 630.2890363048214
+    },
+    "linear": {},
+    "random_forest": {
+      "n_estimators": 200,
+      "min_samples_leaf": 40,
+      "max_features": 0.24437165202172167,
+      "max_depth": 25
+    }
+  },
+  "metrics": {
+    "1": {
+      "variant": "linear",
+      "holdout": {
+        "n": 1440.0,
+        "mae": 11.312959758837161,
+        "rmse": 16.590925728160794,
+        "r2": 0.9599820670768534,
+        "smape": 7.48218776833814,
+        "aqi_cat_acc": 0.8777777777777778,
+        "unhealthy_recall": 0.9947722180731889,
+        "unhealthy_precision": 0.9794117647058823
+      },
+      "holdout_smog": {
+        "n": 1023.0,
+        "mae": 11.942776549217394,
+        "rmse": 17.423123130671442,
+        "r2": 0.953810447404192,
+        "smape": 7.096560362576162,
+        "aqi_cat_acc": 0.8993157380254154,
+        "unhealthy_recall": 0.9969727547931383,
+        "unhealthy_precision": 0.9860279441117764
+      },
+      "cv": {
+        "n": 5440.0,
+        "mae": 15.958644504337302,
+        "rmse": 26.645985070922265,
+        "r2": 0.9263987888019818,
+        "smape": 13.201549314871002,
+        "aqi_cat_acc": 0.8257812499999999,
+        "unhealthy_recall": 0.9470914260193923,
+        "unhealthy_precision": 0.9572282766894531
+      },
+      "baselines_holdout": {
+        "persistence": {
+          "n": 1440.0,
+          "mae": 14.269735842907965,
+          "rmse": 19.713728850057443,
+          "r2": 0.9434996717073192,
+          "smape": 10.10697473325307,
+          "aqi_cat_acc": 0.8402777777777778,
+          "unhealthy_recall": 0.9820761762509336,
+          "unhealthy_precision": 0.9828101644245142
+        },
+        "seasonal_persistence": {
+          "n": 1440.0,
+          "mae": 47.659625864819546,
+          "rmse": 63.763578561657376,
+          "r2": 0.40890296751041577,
+          "smape": 30.522944321943697,
+          "aqi_cat_acc": 0.5784722222222223,
+          "unhealthy_recall": 0.9551904406273338,
+          "unhealthy_precision": 0.9616541353383459
+        },
+        "raw_cams": {
+          "n": 1440.0,
+          "mae": 68.72771552661179,
+          "rmse": 84.50453195205337,
+          "r2": -0.03818180911601865,
+          "smape": 53.16406792913691,
+          "aqi_cat_acc": 0.3076388888888889,
+          "unhealthy_recall": 0.8117998506348021,
+          "unhealthy_precision": 0.9828209764918626
+        }
+      },
+      "interval_coverage_p10_p90": 0.7416666666666667,
+      "params": {}
+    },
+    "3": {
+      "variant": "ridge",
+      "holdout": {
+        "n": 1440.0,
+        "mae": 24.16813052435205,
+        "rmse": 34.012909976392066,
+        "r2": 0.8318096815451489,
+        "smape": 16.189182188240274,
+        "aqi_cat_acc": 0.7694444444444445,
+        "unhealthy_recall": 0.9977595220313666,
+        "unhealthy_precision": 0.9583931133428981
+      },
+      "holdout_smog": {
+        "n": 1023.0,
+        "mae": 25.62765517414952,
+        "rmse": 35.765242790516695,
+        "r2": 0.8053680655752264,
+        "smape": 15.401863835740597,
+        "aqi_cat_acc": 0.7947214076246334,
+        "unhealthy_recall": 0.9979818365287588,
+        "unhealthy_precision": 0.9734251968503937
+      },
+      "cv": {
+        "n": 5414.0,
+        "mae": 28.92504152195921,
+        "rmse": 46.13725609409912,
+        "r2": 0.7709789813663417,
+        "smape": 23.75858243282449,
+        "aqi_cat_acc": 0.6706224602881419,
+        "unhealthy_recall": 0.8900092921240098,
+        "unhealthy_precision": 0.9099357474806224
+      },
+      "baselines_holdout": {
+        "persistence": {
+          "n": 1440.0,
+          "mae": 37.547395379227034,
+          "rmse": 49.25449928100139,
+          "r2": 0.6473001861339867,
+          "smape": 26.134374320435416,
+          "aqi_cat_acc": 0.5861111111111111,
+          "unhealthy_recall": 0.9574309185959672,
+          "unhealthy_precision": 0.9595808383233533
+        },
+        "seasonal_persistence": {
+          "n": 1440.0,
+          "mae": 47.659625864819546,
+          "rmse": 63.763578561657376,
+          "r2": 0.40890296751041577,
+          "smape": 30.522944321943697,
+          "aqi_cat_acc": 0.5784722222222223,
+          "unhealthy_recall": 0.9551904406273338,
+          "unhealthy_precision": 0.9616541353383459
+        },
+        "raw_cams": {
+          "n": 1440.0,
+          "mae": 68.72771552661179,
+          "rmse": 84.50453195205337,
+          "r2": -0.03818180911601865,
+          "smape": 53.16406792913691,
+          "aqi_cat_acc": 0.3076388888888889,
+          "unhealthy_recall": 0.8117998506348021,
+          "unhealthy_precision": 0.9828209764918626
+        }
+      },
+      "interval_coverage_p10_p90": 0.7243055555555555,
+      "params": {}
+    },
+    "6": {
+      "variant": "ridge",
+      "holdout": {
+        "n": 1440.0,
+        "mae": 31.345334974291745,
+        "rmse": 43.20811125164519,
+        "r2": 0.7285786672705661,
+        "smape": 21.03570523213256,
+        "aqi_cat_acc": 0.6951388888888889,
+        "unhealthy_recall": 0.9992531740104555,
+        "unhealthy_precision": 0.9509594882729211
+      },
+      "holdout_smog": {
+        "n": 1023.0,
+        "mae": 33.330448901092105,
+        "rmse": 45.45274867161339,
+        "r2": 0.6856510261833806,
+        "smape": 20.03418066998694,
+        "aqi_cat_acc": 0.7135874877810362,
+        "unhealthy_recall": 0.9989909182643795,
+        "unhealthy_precision": 0.9686888454011742
+      },
+      "cv": {
+        "n": 5391.0,
+        "mae": 35.449068397684215,
+        "rmse": 55.79131041468681,
+        "r2": 0.6649401768217422,
+        "smape": 28.685822902795657,
+        "aqi_cat_acc": 0.5951585976627713,
+        "unhealthy_recall": 0.8527585475739508,
+        "unhealthy_precision": 0.8850161183597651
+      },
+      "baselines_holdout": {
+        "persistence": {
+          "n": 1440.0,
+          "mae": 62.41092971036996,
+          "rmse": 77.68604903423198,
+          "r2": 0.12259625678657637,
+          "smape": 42.11504451293431,
+          "aqi_cat_acc": 0.41944444444444445,
+          "unhealthy_recall": 0.9395070948469006,
+          "unhealthy_precision": 0.9437359339834959
+        },
+        "seasonal_persistence": {
+          "n": 1440.0,
+          "mae": 47.659625864819546,
+          "rmse": 63.763578561657376,
+          "r2": 0.40890296751041577,
+          "smape": 30.522944321943697,
+          "aqi_cat_acc": 0.5784722222222223,
+          "unhealthy_recall": 0.9551904406273338,
+          "unhealthy_precision": 0.9616541353383459
+        },
+        "raw_cams": {
+          "n": 1440.0,
+          "mae": 68.72771552661179,
+          "rmse": 84.50453195205337,
+          "r2": -0.03818180911601865,
+          "smape": 53.16406792913691,
+          "aqi_cat_acc": 0.3076388888888889,
+          "unhealthy_recall": 0.8117998506348021,
+          "unhealthy_precision": 0.9828209764918626
+        }
+      },
+      "interval_coverage_p10_p90": 0.6472222222222223,
+      "params": {}
+    },
+    "12": {
+      "variant": "ridge_tuned",
+      "holdout": {
+        "n": 1440.0,
+        "mae": 34.513301016383465,
+        "rmse": 46.74853663534819,
+        "r2": 0.682276414324894,
+        "smape": 22.82376659141091,
+        "aqi_cat_acc": 0.6645833333333333,
+        "unhealthy_recall": 1.0,
+        "unhealthy_precision": 0.9489723600283487
+      },
+      "holdout_smog": {
+        "n": 1023.0,
+        "mae": 36.60930324181276,
+        "rmse": 49.00987413886761,
+        "r2": 0.6345239534885216,
+        "smape": 21.645844649255757,
+        "aqi_cat_acc": 0.6891495601173021,
+        "unhealthy_recall": 1.0,
+        "unhealthy_precision": 0.9687194525904204
+      },
+      "cv": {
+        "n": 5360.0,
+        "mae": 37.84339754409503,
+        "rmse": 60.357568184983585,
+        "r2": 0.609716439331995,
+        "smape": 30.542389996806243,
+        "aqi_cat_acc": 0.5637126865671641,
+        "unhealthy_recall": 0.8322000513701886,
+        "unhealthy_precision": 0.8743449081121576
+      },
+      "baselines_holdout": {
+        "persistence": {
+          "n": 1440.0,
+          "mae": 83.97672330708835,
+          "rmse": 98.42828390659884,
+          "r2": -0.4084882884240624,
+          "smape": 54.79197946307929,
+          "aqi_cat_acc": 0.2916666666666667,
+          "unhealthy_recall": 0.9238237490664675,
+          "unhealthy_precision": 0.9279819954988747
+        },
+        "seasonal_persistence": {
+          "n": 1440.0,
+          "mae": 47.659625864819546,
+          "rmse": 63.763578561657376,
+          "r2": 0.40890296751041577,
+          "smape": 30.522944321943697,
+          "aqi_cat_acc": 0.5784722222222223,
+          "unhealthy_recall": 0.9551904406273338,
+          "unhealthy_precision": 0.9616541353383459
+        },
+        "raw_cams": {
+          "n": 1440.0,
+          "mae": 68.72771552661179,
+          "rmse": 84.50453195205337,
+          "r2": -0.03818180911601865,
+          "smape": 53.16406792913691,
+          "aqi_cat_acc": 0.3076388888888889,
+          "unhealthy_recall": 0.8117998506348021,
+          "unhealthy_precision": 0.9828209764918626
+        }
+      },
+      "interval_coverage_p10_p90": 0.5770833333333333,
+      "params": {
+        "alpha": 630.2890363048214
+      }
+    },
+    "24": {
+      "variant": "ridge_tuned",
+      "holdout": {
+        "n": 1440.0,
+        "mae": 35.306471668384354,
+        "rmse": 47.59474827945598,
+        "r2": 0.6706698574346702,
+        "smape": 23.105382600626278,
+        "aqi_cat_acc": 0.6666666666666666,
+        "unhealthy_recall": 0.9985063480209111,
+        "unhealthy_precision": 0.9529579472558802
+      },
+      "holdout_smog": {
+        "n": 1023.0,
+        "mae": 37.32877578702629,
+        "rmse": 49.780790686464144,
+        "r2": 0.6229357791633165,
+        "smape": 21.847279475638672,
+        "aqi_cat_acc": 0.6989247311827957,
+        "unhealthy_recall": 1.0,
+        "unhealthy_precision": 0.9696673189823874
+      },
+      "cv": {
+        "n": 5306.0,
+        "mae": 38.052223182458775,
+        "rmse": 60.06854395786126,
+        "r2": 0.6057253696756641,
+        "smape": 30.809672938533026,
+        "aqi_cat_acc": 0.5624764417640407,
+        "unhealthy_recall": 0.8372397054797192,
+        "unhealthy_precision": 0.8649547661323449
+      },
+      "baselines_holdout": {
+        "persistence": {
+          "n": 1440.0,
+          "mae": 47.659625864819546,
+          "rmse": 63.763578561657376,
+          "r2": 0.40890296751041577,
+          "smape": 30.522944321943697,
+          "aqi_cat_acc": 0.5784722222222223,
+          "unhealthy_recall": 0.9551904406273338,
+          "unhealthy_precision": 0.9616541353383459
+        },
+        "seasonal_persistence": {
+          "n": 1440.0,
+          "mae": 47.659625864819546,
+          "rmse": 63.763578561657376,
+          "r2": 0.40890296751041577,
+          "smape": 30.522944321943697,
+          "aqi_cat_acc": 0.5784722222222223,
+          "unhealthy_recall": 0.9551904406273338,
+          "unhealthy_precision": 0.9616541353383459
+        },
+        "raw_cams": {
+          "n": 1440.0,
+          "mae": 68.72771552661179,
+          "rmse": 84.50453195205337,
+          "r2": -0.03818180911601865,
+          "smape": 53.16406792913691,
+          "aqi_cat_acc": 0.3076388888888889,
+          "unhealthy_recall": 0.8117998506348021,
+          "unhealthy_precision": 0.9828209764918626
+        }
+      },
+      "interval_coverage_p10_p90": 0.5381944444444444,
+      "params": {
+        "alpha": 630.2890363048214
+      }
+    },
+    "36": {
+      "variant": "random_forest_tuned",
+      "holdout": {
+        "n": 1440.0,
+        "mae": 37.76783307614475,
+        "rmse": 51.87378115470281,
+        "r2": 0.608790651203871,
+        "smape": 24.187218179219407,
+        "aqi_cat_acc": 0.6534722222222222,
+        "unhealthy_recall": 0.9985063480209111,
+        "unhealthy_precision": 0.9543183440399714
+      },
+      "holdout_smog": {
+        "n": 1023.0,
+        "mae": 39.66348069435157,
+        "rmse": 53.035835984042585,
+        "r2": 0.5720129960398652,
+        "smape": 23.171780811266775,
+        "aqi_cat_acc": 0.6666666666666666,
+        "unhealthy_recall": 1.0,
+        "unhealthy_precision": 0.9687194525904204
+      },
+      "cv": {
+        "n": 5272.0,
+        "mae": 41.395973375830394,
+        "rmse": 64.47056096333534,
+        "r2": 0.5459815379865743,
+        "smape": 33.70546919598821,
+        "aqi_cat_acc": 0.5133725341426404,
+        "unhealthy_recall": 0.7974636201333571,
+        "unhealthy_precision": 0.87222261121587
+      },
+      "baselines_holdout": {
+        "persistence": {
+          "n": 1440.0,
+          "mae": 90.35142045795601,
+          "rmse": 107.41500031467142,
+          "r2": -0.6774256581338427,
+          "smape": 57.76686418969226,
+          "aqi_cat_acc": 0.28194444444444444,
+          "unhealthy_recall": 0.9178491411501121,
+          "unhealthy_precision": 0.9275471698113208
+        },
+        "seasonal_persistence": {
+          "n": 1440.0,
+          "mae": 57.61916213705208,
+          "rmse": 76.37977122691788,
+          "r2": 0.1518549727366082,
+          "smape": 37.429009897302166,
+          "aqi_cat_acc": 0.5013888888888889,
+          "unhealthy_recall": 0.9439880507841673,
+          "unhealthy_precision": 0.9568508705526116
+        },
+        "raw_cams": {
+          "n": 1440.0,
+          "mae": 68.72771552661179,
+          "rmse": 84.50453195205337,
+          "r2": -0.03818180911601865,
+          "smape": 53.16406792913691,
+          "aqi_cat_acc": 0.3076388888888889,
+          "unhealthy_recall": 0.8117998506348021,
+          "unhealthy_precision": 0.9828209764918626
+        }
+      },
+      "interval_coverage_p10_p90": 0.5361111111111111,
+      "params": {
+        "n_estimators": 200,
+        "min_samples_leaf": 40,
+        "max_features": 0.24437165202172167,
+        "max_depth": 25
+      }
+    },
+    "48": {
+      "variant": "random_forest_tuned",
+      "holdout": {
+        "n": 1440.0,
+        "mae": 37.112667073624046,
+        "rmse": 50.99122803119655,
+        "r2": 0.6219890710465665,
+        "smape": 23.83851477223831,
+        "aqi_cat_acc": 0.6590277777777778,
+        "unhealthy_recall": 0.9962658700522778,
+        "unhealthy_precision": 0.9569583931133429
+      },
+      "holdout_smog": {
+        "n": 1023.0,
+        "mae": 38.74604848859974,
+        "rmse": 52.066432065815995,
+        "r2": 0.5875157410090066,
+        "smape": 22.639762178556044,
+        "aqi_cat_acc": 0.6715542521994134,
+        "unhealthy_recall": 1.0,
+        "unhealthy_precision": 0.9687194525904204
+      },
+      "cv": {
+        "n": 5239.0,
+        "mae": 41.24499658916369,
+        "rmse": 64.59656264871897,
+        "r2": 0.5296760964714528,
+        "smape": 33.50605433594314,
+        "aqi_cat_acc": 0.5171788509257492,
+        "unhealthy_recall": 0.7809659097780272,
+        "unhealthy_precision": 0.8794108554930207
+      },
+      "baselines_holdout": {
+        "persistence": {
+          "n": 1440.0,
+          "mae": 57.61916213705208,
+          "rmse": 76.37977122691788,
+          "r2": 0.1518549727366082,
+          "smape": 37.429009897302166,
+          "aqi_cat_acc": 0.5013888888888889,
+          "unhealthy_recall": 0.9439880507841673,
+          "unhealthy_precision": 0.9568508705526116
+        },
+        "seasonal_persistence": {
+          "n": 1440.0,
+          "mae": 57.61916213705208,
+          "rmse": 76.37977122691788,
+          "r2": 0.1518549727366082,
+          "smape": 37.429009897302166,
+          "aqi_cat_acc": 0.5013888888888889,
+          "unhealthy_recall": 0.9439880507841673,
+          "unhealthy_precision": 0.9568508705526116
+        },
+        "raw_cams": {
+          "n": 1440.0,
+          "mae": 68.72771552661179,
+          "rmse": 84.50453195205337,
+          "r2": -0.03818180911601865,
+          "smape": 53.16406792913691,
+          "aqi_cat_acc": 0.3076388888888889,
+          "unhealthy_recall": 0.8117998506348021,
+          "unhealthy_precision": 0.9828209764918626
+        }
+      },
+      "interval_coverage_p10_p90": 0.5763888888888888,
+      "params": {
+        "n_estimators": 200,
+        "min_samples_leaf": 40,
+        "max_features": 0.24437165202172167,
+        "max_depth": 25
+      }
+    }
+  }
+}

@@ -223,7 +223,7 @@ After implementing: run the full comparison for Lahore and show me the model_com
 **Done checklist:**
 
 - [x] `model_comparison.md` mein saare models aur baselines ka table hai
-- [x] 24h horizon par best model persistence aur raw CAMS dono se behtar hai (MAE kam) — 38.6 vs 53.6 vs 72.6
+- [x] 24h horizon par best model persistence aur raw CAMS dono se behtar hai (MAE kam) — 35.3 vs 47.7 vs 68.7
 - [x] Smog season ka alag score report hua hai
 - [ ] P10–P90 range holdout par \~80% waqt sahi nikalti hai
   - _Abhi 60–78% (24h par 74%). Agla qadam: conformal calibration._

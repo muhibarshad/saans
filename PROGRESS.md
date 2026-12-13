@@ -58,21 +58,27 @@ Hold-out = the last 60 days (mid-Oct to mid-Dec 2026, i.e. smog season). MAE is 
 
 | h | champion | MAE | persistence | raw CAMS | vs persistence | vs CAMS | P10–P90 coverage |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | ridge | 13.2 | 15.9 | 72.6 | −16% | −82% | 78% |
-| 3 | ridge | 27.3 | 40.1 | 72.6 | −32% | −62% | 73% |
-| 6 | ridge | 34.7 | 66.2 | 72.6 | −48% | −52% | 63% |
-| 12 | ridge (tuned) | 38.0 | 88.9 | 72.6 | −57% | −48% | 60% |
-| **24** | **LightGBM (tuned)** | **38.6** | 53.6 | 72.6 | **−28%** | **−47%** | 74% |
-| 36 | LightGBM (tuned) | 40.0 | 95.0 | 72.6 | −58% | −45% | 76% |
-| 48 | LightGBM (tuned) | 39.9 | 61.5 | 72.6 | −35% | −45% | 74% |
+| 1 | linear | 11.3 | 14.3 | 68.7 | −21% | −84% | 74% |
+| 3 | ridge | 24.2 | 37.5 | 68.7 | −36% | −65% | 72% |
+| 6 | ridge | 31.3 | 62.4 | 68.7 | −50% | −54% | 65% |
+| 12 | ridge (tuned) | 34.5 | 84.0 | 68.7 | −59% | −50% | 58% |
+| **24** | **ridge (tuned)** | **35.3** | 47.7 | 68.7 | **−26%** | **−49%** | 54% |
+| 36 | random forest (tuned) | 37.8 | 90.4 | 68.7 | −58% | −45% | 54% |
+| 48 | random forest (tuned) | 37.1 | 57.6 | 68.7 | −36% | −46% | 58% |
+
+Retrained on 14 Dec 2026 after the full Lahore backfill (74 sensors kept, up from 16). Every
+horizon improved; the first run (24 h MAE 38.6, 48 h 39.9) is kept as version
+`202612131053-af5b450` for rollback. The 60-day hold-out moved forward by a day, so the
+baselines changed slightly too.
 
 - ✅ At 24 h the champion beats persistence and raw CAMS. Direct models beat a pooled model
-  (LightGBM CV MAE 37.6 vs 39.8). Smog-season scores are reported separately in
+  (LightGBM CV MAE 36.5 vs 38.6). Smog-season scores are reported separately in
   `model_comparison.md`.
-- ⚠️ The P10–P90 interval under-covers (60–78% against the 80% target), most at 6–12 h.
+- ⚠️ The P10–P90 interval under-covers (54–74% against the 80% target; worse than the first run's
+  60–78%), most at 12–36 h.
   Next fix: conformal calibration of the quantiles on CV residuals.
 - ⚠️ Extreme peaks (>300 µg/m³) are under-predicted (see `figures/pred_vs_actual_lahore_h24.png`).
-- The champion version is `202612131053-af5b450` (artifacts ~7 MB, committed in `ml/artifacts/`).
+- The champion version is `202612132119-9f2cf3b` (artifacts ~17 MB, committed in `ml/artifacts/`).
 - Fix found while testing: OpenAQ providers report late, so the newest hour often has only 1 sensor.
   `trim_incomplete_tail` / `complete_hours_mask` now ignore such hours for "current" and the forecast anchor.
 

@@ -120,7 +120,12 @@ def _report_summary(job: str, summary: JobSummary) -> None:
         typer.echo(
             f"{len(summary.failed)} step(s) failed: {', '.join(summary.failed[:20])}", err=True
         )
+    hard = summary.hard_failures
+    if hard:
+        typer.echo(f"{len(hard)} critical step(s) failed; exiting with code 1", err=True)
         raise typer.Exit(code=1)
+    if summary.failed:
+        typer.echo("only single OpenAQ sensors failed (will retry next run); exit code 0", err=True)
 
 
 def _fmt_ts(ts: datetime | None) -> str:

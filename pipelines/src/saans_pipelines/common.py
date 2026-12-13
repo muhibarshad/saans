@@ -59,6 +59,17 @@ class JobSummary:
     def ok(self) -> bool:
         return not self.failed
 
+    @property
+    def hard_failures(self) -> list[str]:
+        """Failures that should fail the run.
+
+        A few OpenAQ sensors answer HTTP 500 on every call. Failed single-sensor steps
+        (`openaq:<city>:<sensor>...`) are only warnings as long as other sensors delivered
+        rows; CAMS, weather, sensor discovery and fire failures always count.
+        """
+        sensors_ok = self.rows.get("openaq", 0) > 0
+        return [f for f in self.failed if not (sensors_ok and f.startswith("openaq:"))]
+
 
 def load_cities(engine: Engine, slugs: Sequence[str] | None) -> list[CityRef]:
     with session_scope(engine) as session:
