@@ -156,7 +156,7 @@ After implementing: run lint, type check and tests, then run backfill for Lahore
 - [ ] Lahore ka backfill mukammal hai aur quality-report mein coverage 90%+ hai
   - _Status (2026-12-13): CAMS/weather 100%; ground 85.9% overall (2022-08→2023-04 mein sirf US Embassy sensor tha), 2023-Q2 ke baad 89–100%. Baaqi OpenAQ chunks ke liye backfill dobara chalayein._
 - [x] OpenAQ se Lahore ke kam az kam 1–2 sensors ka data aa raha hai (agar nahi aa raha to Phase 2 se pehle batao) — 58 usable sensors
-- [ ] `collect-hourly` do dafa chalane par duplicate rows nahi bantay
+- [x] `collect-hourly` do dafa chalane par duplicate rows nahi bantay (0 duplicate keys; dono dafa 582 CAMS rows upsert)
 - [x] Tests, ruff aur mypy pass hain
 - [x] `.env` git mein commit nahi hui
 

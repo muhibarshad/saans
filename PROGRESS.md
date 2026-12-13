@@ -20,8 +20,10 @@ archive + forecast weather, OpenAQ v3 (rate-limited) and NASA FIRMS; `saans` CLI
   quarterly coverage is 89–100%.
 - OpenAQ: 118 sensors found within 25 km, 81 with data, **58 usable** (≥720 valid hours, ≤1%
   outliers), including the US Diplomatic Post (15,735 h), Clarity and ~50 AirGradient sensors.
-- `collect-hourly` run twice: CAMS/weather row counts unchanged on the 2nd run (idempotent upserts;
-  also covered by `tests/test_idempotency.py`). Real data for all 6 cities (313 sensors found).
+- `collect-hourly` run twice: both runs upserted the same 582 CAMS and 582 weather rows, with 0
+  duplicate `(city, ts)` keys. Counts grew by exactly 6 because the clock hour rolled over between
+  the runs, adding one new forecast hour per city. Idempotency is also covered by
+  `tests/test_idempotency.py`. There is real data for all 6 cities (313 sensors found).
 
 **Known gaps:**
 - CAMS global data only exists from 2022-08-04 (not 2022-08-01).
@@ -29,6 +31,8 @@ archive + forecast weather, OpenAQ v3 (rate-limited) and NASA FIRMS; `saans` CLI
   `backfill`; finished chunks are skipped.
 - Only Lahore is backfilled. The other 5 cities get data from `collect-hourly` only.
 - `FIRMS_MAP_KEY` is not set, so fire counts are empty (the feature is optional).
+- 8 OpenAQ sensors (e.g. 16034748, 16242910) return HTTP 500 on every call. They look broken on
+  OpenAQ's side; the job logs them and continues. Skipping them permanently is a possible tidy-up.
 
 ## Phase 2: ML forecasting ✅
 
