@@ -4,18 +4,19 @@ version = "0.1.0"
 description = "Saans: real-time PM2.5/AQI forecaster for Lahore and Punjab cities"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = ["saans-core", "saans-pipelines", "saans-api"]
+dependencies = ["saans-core", "saans-pipelines", "saans-api", "saans-ml"]
 
 [tool.uv]
 package = false
 
 [tool.uv.workspace]
-members = ["packages/core", "pipelines", "services/api"]
+members = ["packages/core", "pipelines", "services/api", "ml"]
 
 [tool.uv.sources]
 saans-core = { workspace = true }
 saans-pipelines = { workspace = true }
 saans-api = { workspace = true }
+saans-ml = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -30,7 +31,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["packages/core/src", "pipelines/src", "services/api/src", "tests"]
+src = ["packages/core/src", "pipelines/src", "services/api/src", "ml/src", "tests"]
 extend-exclude = ["apps/web"]
 
 [tool.ruff.lint]
@@ -51,15 +52,21 @@ ignore = ["RUF001", "RUF002", "RUF003"]  # allow µ / ³ in strings and comments
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["T20"]
-"packages/core/migrations/**" = ["N999"]
+"packages/core/migrations/**" = ["N999", "E501"]
+"ml/**" = ["N803", "N806"]  # X / X_test is the sklearn convention
+"tests/test_ml_*.py" = ["N803", "N806"]
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["packages/core/src", "pipelines/src", "services/api/src", "tests"]
+files = ["packages/core/src", "pipelines/src", "services/api/src", "ml/src", "tests"]
 warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "lightgbm.*", "optuna.*", "joblib.*", "matplotlib.*", "pandas.*", "scipy.*", "pywebpush.*", "py_vapid.*"]
+ignore_missing_imports = true
 
 [tool.pydantic-mypy]
 init_forbid_extra = true

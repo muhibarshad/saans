@@ -13,10 +13,12 @@ _OPTIONAL_FIELDS = (
     "firms_map_key",
     "llm_api_key",
     "llm_model",
-    "resend_api_key",
     "alert_from_email",
     "vapid_public_key",
     "vapid_private_key",
+    "smtp_host",
+    "smtp_user",
+    "smtp_password",
 )
 
 
@@ -32,13 +34,24 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://saans:saans@localhost:5432/saans"
     openaq_api_key: SecretStr | None = None
     firms_map_key: SecretStr | None = None
-    llm_provider: Literal["anthropic", "openai", "gemini"] = "anthropic"
+    llm_provider: Literal["anthropic", "openai", "gemini"] = "openai"
     llm_api_key: SecretStr | None = None
     llm_model: str | None = None
-    resend_api_key: SecretStr | None = None
+    # Email alerts over plain SMTP (Gmail app password, Brevo, Mailtrap, ...).
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_starttls: bool = True
     alert_from_email: str | None = None
+    # Web Push (VAPID). Generate with `uv run saans-api gen-vapid`.
     vapid_public_key: str | None = None
     vapid_private_key: SecretStr | None = None
+    vapid_subject: str = "mailto:alerts@saans.local"
+    # API
+    app_secret_key: SecretStr = SecretStr("dev-only-change-me")
+    web_origin: str = "http://localhost:3000"
+    public_api_url: str = "http://localhost:8000"
     log_level: str = "INFO"
     http_timeout_s: float = 60.0
 

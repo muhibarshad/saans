@@ -1,0 +1,16 @@
+{% if lang == 'ur' %}
+سانس الرٹ: {{ city }}
+AQI {{ aqi }} ({{ category_ur }}) — {{ peak_time }} کے قریب
+PM2.5 تقریباً {{ p10 }}–{{ p90 }} µg/m³ (اندازہ {{ pm25 }})
+
+{{ advice }}
+{% else %}
+Saans alert: {{ city }}
+AQI {{ aqi }} ({{ category }}) around {{ peak_time }}
+PM2.5 likely {{ p10 }}–{{ p90 }} µg/m³ (best estimate {{ pm25 }})
+
+{{ advice }}
+{% endif %}
+
+{{ disclaimer }}
+Unsubscribe: {{ unsubscribe_url }}

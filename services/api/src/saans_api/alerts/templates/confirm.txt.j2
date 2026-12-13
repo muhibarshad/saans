@@ -1,0 +1,13 @@
+{% if lang == 'ur' %}
+{{ city }} کے لیے ایئر کوالٹی الرٹس کی تصدیق کے لیے یہ لنک کھولیں:
+{{ confirm_url }}
+
+اگر آپ نے یہ درخواست نہیں کی تو اس ای میل کو نظر انداز کر دیں۔
+{% else %}
+Confirm your Saans air-quality alerts for {{ city }} (threshold AQI {{ threshold }}):
+{{ confirm_url }}
+
+If you didn't ask for this, ignore this email. Nothing is sent until you confirm.
+{% endif %}
+
+{{ disclaimer }}

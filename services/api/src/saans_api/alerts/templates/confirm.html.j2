@@ -1,0 +1,12 @@
+{% extends "_base.html.j2" %}
+{% block body %}
+{% if lang == 'ur' %}
+<p>{{ city }} کے لیے ایئر کوالٹی الرٹس کی درخواست موصول ہوئی ہے۔ تصدیق کے لیے نیچے بٹن دبائیں۔ تصدیق کے بغیر کوئی ای میل نہیں بھیجی جائے گی۔</p>
+<p><a href="{{ confirm_url }}" style="display:inline-block;background:#2563eb;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;">الرٹس کی تصدیق کریں</a></p>
+<p style="font-size:13px;color:#6b7280;">اگر آپ نے یہ درخواست نہیں کی تو اس ای میل کو نظر انداز کر دیں۔</p>
+{% else %}
+<p>We received a request to send air-quality alerts for <strong>{{ city }}</strong> (when AQI is forecast to reach {{ threshold }}). Please confirm. Nothing will be sent until you do.</p>
+<p><a href="{{ confirm_url }}" style="display:inline-block;background:#2563eb;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;">Confirm alerts</a></p>
+<p style="font-size:13px;color:#6b7280;">If you didn't ask for this, ignore this email.</p>
+{% endif %}
+{% endblock %}

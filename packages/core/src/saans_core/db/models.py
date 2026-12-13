@@ -7,9 +7,11 @@ relevant), so all writes are idempotent upserts. All timestamps are UTC (timesta
 from __future__ import annotations
 
 from datetime import date, datetime
+from typing import Any
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     Date,
     DateTime,
     Float,
@@ -19,8 +21,10 @@ from sqlalchemy import (
     MetaData,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 NAMING_CONVENTION = {
@@ -149,4 +153,93 @@ class IngestionRun(Base):
     finished_at: Mapped[datetime | None] = mapped_column()
     rows: Mapped[int] = mapped_column(Integer, default=0)
     status: Mapped[str] = mapped_column(String(16), default="running")
+    error: Mapped[str | None] = mapped_column(Text)
+
+
+class ModelVersion(Base):
+    """A trained model for one city + horizon. One champion per (city, horizon)."""
+
+    __tablename__ = "model_versions"
+    __table_args__ = (UniqueConstraint("city_id", "version", "horizon"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    city_id: Mapped[int] = mapped_column(ForeignKey("cities.id", ondelete="CASCADE"))
+    version: Mapped[str] = mapped_column(String(64))
+    horizon: Mapped[int] = mapped_column(Integer)
+    model_name: Mapped[str] = mapped_column(String(64))
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    artifact_path: Mapped[str] = mapped_column(String(512))
+    is_champion: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class Forecast(Base):
+    """Hourly PM2.5 forecast issued at `issue_time` for `target_ts` (= issue + horizon - 1h)."""
+
+    __tablename__ = "forecasts"
+    __table_args__ = (Index("ix_forecasts_city_target", "city_id", "target_ts"),)
+
+    city_id: Mapped[int] = _city_fk()
+    issue_time: Mapped[datetime] = mapped_column(primary_key=True)
+    horizon: Mapped[int] = mapped_column(Integer, primary_key=True)
+    target_ts: Mapped[datetime] = mapped_column()
+    pm25: Mapped[float] = mapped_column(Float)
+    p10: Mapped[float | None] = mapped_column(Float)
+    p90: Mapped[float | None] = mapped_column(Float)
+    aqi: Mapped[int] = mapped_column(Integer)
+    category: Mapped[str] = mapped_column(String(48))
+    model_version: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class EmailSubscription(Base):
+    """Email alert subscription. Nothing is sent until `confirmed` (double opt-in)."""
+
+    __tablename__ = "email_subscriptions"
+    __table_args__ = (UniqueConstraint("email", "city_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    email: Mapped[str] = mapped_column(String(320))
+    city_id: Mapped[int] = mapped_column(ForeignKey("cities.id", ondelete="CASCADE"))
+    threshold_aqi: Mapped[int] = mapped_column(Integer, default=151)
+    language: Mapped[str] = mapped_column(String(2), default="en")
+    daily_digest: Mapped[bool] = mapped_column(Boolean, default=False)
+    confirmed: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    confirmed_at: Mapped[datetime | None] = mapped_column()
+
+
+class PushSubscription(Base):
+    """Browser Web Push subscription (endpoint + keys from PushManager.subscribe)."""
+
+    __tablename__ = "push_subscriptions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    endpoint: Mapped[str] = mapped_column(Text, unique=True)
+    p256dh: Mapped[str] = mapped_column(String(256))
+    auth: Mapped[str] = mapped_column(String(128))
+    city_id: Mapped[int] = mapped_column(ForeignKey("cities.id", ondelete="CASCADE"))
+    threshold_aqi: Mapped[int] = mapped_column(Integer, default=151)
+    language: Mapped[str] = mapped_column(String(2), default="en")
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class AlertLog(Base):
+    """Every alert/digest/confirmation/test we tried to send."""
+
+    __tablename__ = "alert_log"
+    __table_args__ = (
+        Index("ix_alert_log_channel_sub_sent", "channel", "subscription_id", "sent_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    channel: Mapped[str] = mapped_column(String(16))  # email | webpush
+    kind: Mapped[str] = mapped_column(String(16))  # alert | digest | confirm | test
+    subscription_id: Mapped[int] = mapped_column(Integer)
+    city_id: Mapped[int] = mapped_column(ForeignKey("cities.id", ondelete="CASCADE"))
+    sent_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    peak_ts: Mapped[datetime | None] = mapped_column()
+    peak_pm25: Mapped[float | None] = mapped_column(Float)
+    peak_aqi: Mapped[int | None] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(16))  # sent | dry-run | failed | gone
     error: Mapped[str | None] = mapped_column(Text)

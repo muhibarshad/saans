@@ -1,0 +1,1399 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Saans API",
+  "description": "PM2.5 / US AQI forecasts for Lahore and Punjab, an Urdu/English air-quality assistant and alerts. Not medical advice.",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/v1/health": {
+   "get": {
+    "tags": [
+     "public"
+    ],
+    "summary": "Health",
+    "operationId": "health_v1_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/cities": {
+   "get": {
+    "tags": [
+     "public"
+    ],
+    "summary": "Cities",
+    "operationId": "cities_v1_cities_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CityOut"
+         },
+         "type": "array",
+         "title": "Response Cities V1 Cities Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/cities/{slug}/current": {
+   "get": {
+    "tags": [
+     "public"
+    ],
+    "summary": "Current",
+    "operationId": "current_v1_cities__slug__current_get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CurrentAQI"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/cities/{slug}/forecast": {
+   "get": {
+    "tags": [
+     "public"
+    ],
+    "summary": "Forecast",
+    "operationId": "forecast_v1_cities__slug__forecast_get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     },
+     {
+      "name": "hours",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 48,
+       "minimum": 1,
+       "default": 48,
+       "title": "Hours"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ForecastOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/cities/{slug}/history": {
+   "get": {
+    "tags": [
+     "public"
+    ],
+    "summary": "History",
+    "operationId": "history_v1_cities__slug__history_get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 30,
+       "minimum": 1,
+       "default": 7,
+       "title": "Days"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HistoryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/model/metrics": {
+   "get": {
+    "tags": [
+     "public"
+    ],
+    "summary": "Model Metrics",
+    "operationId": "model_metrics_v1_model_metrics_get",
+    "parameters": [
+     {
+      "name": "city",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "lahore",
+       "title": "City"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelMetricsOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/guidance": {
+   "get": {
+    "tags": [
+     "public"
+    ],
+    "summary": "Guidance",
+    "description": "Fixed, rule-based health guidance for an AQI category (all groups).",
+    "operationId": "guidance_v1_guidance_get",
+    "parameters": [
+     {
+      "name": "category",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Category"
+      }
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(en|ur)$",
+       "default": "en",
+       "title": "Language"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GuidanceOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/chat": {
+   "post": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Chat",
+    "operationId": "chat_v1_chat_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/alerts/vapid-public-key": {
+   "get": {
+    "tags": [
+     "alerts"
+    ],
+    "summary": "Vapid Public Key",
+    "operationId": "vapid_public_key_v1_alerts_vapid_public_key_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "type": "object",
+         "title": "Response Vapid Public Key V1 Alerts Vapid Public Key Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/alerts/subscribe": {
+   "post": {
+    "tags": [
+     "alerts"
+    ],
+    "summary": "Subscribe",
+    "operationId": "subscribe_v1_alerts_subscribe_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubscribeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubscribeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/alerts/confirm": {
+   "get": {
+    "tags": [
+     "alerts"
+    ],
+    "summary": "Confirm",
+    "operationId": "confirm_v1_alerts_confirm_get",
+    "parameters": [
+     {
+      "name": "token",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "text/html": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/alerts/unsubscribe": {
+   "get": {
+    "tags": [
+     "alerts"
+    ],
+    "summary": "Unsubscribe",
+    "operationId": "unsubscribe_v1_alerts_unsubscribe_get",
+    "parameters": [
+     {
+      "name": "token",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "text/html": {
+        "schema": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "alerts"
+    ],
+    "summary": "Unsubscribe One Click",
+    "description": "RFC 8058 one-click unsubscribe (List-Unsubscribe-Post).",
+    "operationId": "unsubscribe_one_click_v1_alerts_unsubscribe_post",
+    "parameters": [
+     {
+      "name": "token",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Unsubscribe One Click V1 Alerts Unsubscribe Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/alerts/push/unsubscribe": {
+   "post": {
+    "tags": [
+     "alerts"
+    ],
+    "summary": "Push Unsubscribe",
+    "operationId": "push_unsubscribe_v1_alerts_push_unsubscribe_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TestPushIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "type": "object",
+         "title": "Response Push Unsubscribe V1 Alerts Push Unsubscribe Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/alerts/test-push": {
+   "post": {
+    "tags": [
+     "alerts"
+    ],
+    "summary": "Test Push",
+    "operationId": "test_push_v1_alerts_test_push_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TestPushIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object",
+         "title": "Response Test Push V1 Alerts Test Push Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ChatIn": {
+    "properties": {
+     "message": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Message"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 64
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     },
+     "city": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 64
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "City"
+     }
+    },
+    "type": "object",
+    "required": [
+     "message"
+    ],
+    "title": "ChatIn"
+   },
+   "CityOut": {
+    "properties": {
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "lat": {
+      "type": "number",
+      "title": "Lat"
+     },
+     "lon": {
+      "type": "number",
+      "title": "Lon"
+     },
+     "timezone": {
+      "type": "string",
+      "title": "Timezone"
+     },
+     "has_forecast": {
+      "type": "boolean",
+      "title": "Has Forecast"
+     }
+    },
+    "type": "object",
+    "required": [
+     "slug",
+     "name",
+     "lat",
+     "lon",
+     "timezone",
+     "has_forecast"
+    ],
+    "title": "CityOut"
+   },
+   "CurrentAQI": {
+    "properties": {
+     "city": {
+      "type": "string",
+      "title": "City"
+     },
+     "pm25": {
+      "type": "number",
+      "title": "Pm25"
+     },
+     "aqi": {
+      "type": "integer",
+      "title": "Aqi"
+     },
+     "category": {
+      "type": "string",
+      "title": "Category"
+     },
+     "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Observed At"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "n_sensors": {
+      "type": "integer",
+      "title": "N Sensors"
+     }
+    },
+    "type": "object",
+    "required": [
+     "city",
+     "pm25",
+     "aqi",
+     "category",
+     "observed_at",
+     "source",
+     "n_sensors"
+    ],
+    "title": "CurrentAQI"
+   },
+   "ForecastHour": {
+    "properties": {
+     "ts": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Ts"
+     },
+     "horizon": {
+      "type": "integer",
+      "title": "Horizon"
+     },
+     "pm25": {
+      "type": "number",
+      "title": "Pm25"
+     },
+     "p10": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P10"
+     },
+     "p90": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P90"
+     },
+     "aqi": {
+      "type": "integer",
+      "title": "Aqi"
+     },
+     "category": {
+      "type": "string",
+      "title": "Category"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ts",
+     "horizon",
+     "pm25",
+     "p10",
+     "p90",
+     "aqi",
+     "category"
+    ],
+    "title": "ForecastHour"
+   },
+   "ForecastOut": {
+    "properties": {
+     "city": {
+      "type": "string",
+      "title": "City"
+     },
+     "issue_time": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Issue Time"
+     },
+     "model_version": {
+      "type": "string",
+      "title": "Model Version"
+     },
+     "hours": {
+      "items": {
+       "$ref": "#/components/schemas/ForecastHour"
+      },
+      "type": "array",
+      "title": "Hours"
+     }
+    },
+    "type": "object",
+    "required": [
+     "city",
+     "issue_time",
+     "model_version",
+     "hours"
+    ],
+    "title": "ForecastOut"
+   },
+   "GuidanceOut": {
+    "properties": {
+     "category": {
+      "type": "string",
+      "title": "Category"
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "en",
+       "ur"
+      ],
+      "title": "Language"
+     },
+     "groups": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Groups"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "category",
+     "language",
+     "groups",
+     "disclaimer"
+    ],
+    "title": "GuidanceOut"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Health": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "ok",
+       "degraded"
+      ],
+      "title": "Status"
+     },
+     "db_ok": {
+      "type": "boolean",
+      "title": "Db Ok"
+     },
+     "latest_ground_ts": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latest Ground Ts"
+     },
+     "latest_cams_ts": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latest Cams Ts"
+     },
+     "latest_forecast_issue": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latest Forecast Issue"
+     },
+     "champion_model_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Champion Model Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "db_ok",
+     "latest_ground_ts",
+     "latest_cams_ts",
+     "latest_forecast_issue",
+     "champion_model_version"
+    ],
+    "title": "Health"
+   },
+   "HistoryOut": {
+    "properties": {
+     "city": {
+      "type": "string",
+      "title": "City"
+     },
+     "days": {
+      "type": "integer",
+      "title": "Days"
+     },
+     "mae_24h": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mae 24H"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/HistoryPoint"
+      },
+      "type": "array",
+      "title": "Points"
+     }
+    },
+    "type": "object",
+    "required": [
+     "city",
+     "days",
+     "mae_24h",
+     "points"
+    ],
+    "title": "HistoryOut"
+   },
+   "HistoryPoint": {
+    "properties": {
+     "ts": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Ts"
+     },
+     "observed": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Observed"
+     },
+     "forecast_24h": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Forecast 24H"
+     },
+     "p10_24h": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P10 24H"
+     },
+     "p90_24h": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P90 24H"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ts",
+     "observed",
+     "forecast_24h",
+     "p10_24h",
+     "p90_24h"
+    ],
+    "title": "HistoryPoint"
+   },
+   "HorizonMetrics": {
+    "properties": {
+     "horizon": {
+      "type": "integer",
+      "title": "Horizon"
+     },
+     "model": {
+      "type": "string",
+      "title": "Model"
+     },
+     "mae": {
+      "type": "number",
+      "title": "Mae"
+     },
+     "rmse": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rmse"
+     },
+     "r2": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "R2"
+     },
+     "aqi_category_accuracy": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Aqi Category Accuracy"
+     },
+     "unhealthy_recall": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unhealthy Recall"
+     },
+     "persistence_mae": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Persistence Mae"
+     },
+     "cams_mae": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cams Mae"
+     },
+     "interval_coverage": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Interval Coverage"
+     }
+    },
+    "type": "object",
+    "required": [
+     "horizon",
+     "model",
+     "mae",
+     "rmse",
+     "r2",
+     "aqi_category_accuracy",
+     "unhealthy_recall",
+     "persistence_mae",
+     "cams_mae",
+     "interval_coverage"
+    ],
+    "title": "HorizonMetrics"
+   },
+   "ModelMetricsOut": {
+    "properties": {
+     "city": {
+      "type": "string",
+      "title": "City"
+     },
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "holdout_start": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Holdout Start"
+     },
+     "horizons": {
+      "items": {
+       "$ref": "#/components/schemas/HorizonMetrics"
+      },
+      "type": "array",
+      "title": "Horizons"
+     }
+    },
+    "type": "object",
+    "required": [
+     "city",
+     "version",
+     "holdout_start",
+     "horizons"
+    ],
+    "title": "ModelMetricsOut"
+   },
+   "PushKeys": {
+    "properties": {
+     "p256dh": {
+      "type": "string",
+      "maxLength": 256,
+      "title": "P256Dh"
+     },
+     "auth": {
+      "type": "string",
+      "maxLength": 128,
+      "title": "Auth"
+     }
+    },
+    "type": "object",
+    "required": [
+     "p256dh",
+     "auth"
+    ],
+    "title": "PushKeys"
+   },
+   "PushSubscriptionIn": {
+    "properties": {
+     "endpoint": {
+      "type": "string",
+      "maxLength": 2083,
+      "minLength": 1,
+      "format": "uri",
+      "title": "Endpoint"
+     },
+     "keys": {
+      "$ref": "#/components/schemas/PushKeys"
+     }
+    },
+    "type": "object",
+    "required": [
+     "endpoint",
+     "keys"
+    ],
+    "title": "PushSubscriptionIn"
+   },
+   "SubscribeIn": {
+    "properties": {
+     "channel": {
+      "type": "string",
+      "enum": [
+       "email",
+       "webpush"
+      ],
+      "title": "Channel"
+     },
+     "city": {
+      "type": "string",
+      "maxLength": 64,
+      "title": "City"
+     },
+     "threshold_aqi": {
+      "type": "integer",
+      "maximum": 500.0,
+      "minimum": 0.0,
+      "title": "Threshold Aqi",
+      "default": 151
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "en",
+       "ur"
+      ],
+      "title": "Language",
+      "default": "en"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "email"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "daily_digest": {
+      "type": "boolean",
+      "title": "Daily Digest",
+      "default": false
+     },
+     "subscription": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PushSubscriptionIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "channel",
+     "city"
+    ],
+    "title": "SubscribeIn"
+   },
+   "SubscribeOut": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "confirmation_sent",
+       "subscribed"
+      ],
+      "title": "Status"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "message"
+    ],
+    "title": "SubscribeOut"
+   },
+   "TestPushIn": {
+    "properties": {
+     "endpoint": {
+      "type": "string",
+      "maxLength": 2083,
+      "minLength": 1,
+      "format": "uri",
+      "title": "Endpoint"
+     }
+    },
+    "type": "object",
+    "required": [
+     "endpoint"
+    ],
+    "title": "TestPushIn"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}

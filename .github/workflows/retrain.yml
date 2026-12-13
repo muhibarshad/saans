@@ -1,0 +1,37 @@
+name: retrain-weekly
+
+on:
+  schedule:
+    - cron: "30 22 * * 0" # Sundays 22:30 UTC (Monday 03:30 PKT)
+  workflow_dispatch: {}
+
+concurrency:
+  group: model-registry
+  cancel-in-progress: false
+
+jobs:
+  retrain:
+    # Off until the repository variable COLLECTION_ENABLED=true (same switch as collect.yml).
+    if: ${{ vars.COLLECTION_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # commits promoted model artifacts + retrain log
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --no-dev
+      - run: uv run saans migrate
+      - name: Champion / challenger retrain (Lahore)
+        run: uv run saans-ml retrain --city lahore
+      - name: Commit promoted artifacts and log
+        run: |
+          git config user.name "saans-bot"
+          git config user.email "saans-bot@users.noreply.github.com"
+          git add -f ml/artifacts ml/reports/retrain_log.md
+          git diff --cached --quiet || git commit -m "retrain: weekly champion/challenger result"
+          git push

@@ -1,0 +1,9 @@
+{{ 'آج کی ایئر کوالٹی' if lang == 'ur' else 'Today in' }} {{ city }}:
+{% for h in hours %}
+{{ h.time }}: PM2.5 {{ h.pm25 }} ({{ h.p10 }}–{{ h.p90 }}), AQI {{ h.aqi }}
+{% endfor %}
+
+{{ advice }}
+
+{{ disclaimer }}
+Unsubscribe: {{ unsubscribe_url }}

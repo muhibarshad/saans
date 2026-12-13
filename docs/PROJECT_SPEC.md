@@ -152,12 +152,13 @@ After implementing: run lint, type check and tests, then run backfill for Lahore
 
 **Done checklist:**
 
-- [ ] `docker compose up -d` ke baad database chal raha hai
+- [x] `docker compose up -d` ke baad database chal raha hai
 - [ ] Lahore ka backfill mukammal hai aur quality-report mein coverage 90%+ hai
-- [ ] OpenAQ se Lahore ke kam az kam 1–2 sensors ka data aa raha hai (agar nahi aa raha to Phase 2 se pehle batao)
+  - _Status (2026-12-13): CAMS/weather 100%; ground 85.9% overall (2022-08→2023-04 mein sirf US Embassy sensor tha), 2023-Q2 ke baad 89–100%. Baaqi OpenAQ chunks ke liye backfill dobara chalayein._
+- [x] OpenAQ se Lahore ke kam az kam 1–2 sensors ka data aa raha hai (agar nahi aa raha to Phase 2 se pehle batao) — 58 usable sensors
 - [ ] `collect-hourly` do dafa chalane par duplicate rows nahi bantay
-- [ ] Tests, ruff aur mypy pass hain
-- [ ] `.env` git mein commit nahi hui
+- [x] Tests, ruff aur mypy pass hain
+- [x] `.env` git mein commit nahi hui
 
 **Agar OpenAQ data kam ho:** Claude se kaho "List all OpenAQ PM2.5 locations within 50 km of Lahore with their date coverage." Sab se lambi history wala sensor target ke liye use hoga.
 
@@ -221,12 +222,14 @@ After implementing: run the full comparison for Lahore and show me the model_com
 
 **Done checklist:**
 
-- [ ] `model_comparison.md` mein saare models aur baselines ka table hai
-- [ ] 24h horizon par best model persistence aur raw CAMS dono se behtar hai (MAE kam)
-- [ ] Smog season ka alag score report hua hai
+- [x] `model_comparison.md` mein saare models aur baselines ka table hai
+- [x] 24h horizon par best model persistence aur raw CAMS dono se behtar hai (MAE kam) — 38.6 vs 53.6 vs 72.6
+- [x] Smog season ka alag score report hua hai
 - [ ] P10–P90 range holdout par \~80% waqt sahi nikalti hai
-- [ ] Leakage test pass hai
+  - _Abhi 60–78% (24h par 74%). Agla qadam: conformal calibration._
+- [x] Leakage test pass hai
 - [ ] `forecasts` table har ghante bhar raha hai
+  - _`saans-ml predict` locally chalta hai; har ghante ke liye deploy + `COLLECTION_ENABLED=true` chahiye._
 
 **Results samajhna:** Claude se kaho "Explain the model comparison results in Roman Urdu: which model won, why, and where it fails." Interview mein yahi baat sab se zyada impress karti hai: tumhe pata ho ke model kahan fail hota hai.
 
@@ -284,8 +287,8 @@ After implementing: run the tests, start the API, and show me 3 sample chats: on
 
 **Done checklist:**
 
-- [ ] `localhost:8000/docs` par saare endpoints chal rahe hain
-- [ ] Roman Urdu sawal ka jawab Roman Urdu mein aata hai, sahi numbers aur range ke saath
+- [x] `localhost:8000/docs` par saare endpoints chal rahe hain
+- [x] Roman Urdu sawal ka jawab Roman Urdu mein aata hai, sahi numbers aur range ke saath (PROGRESS.md mein samples)
 - [ ] API key hata kar test karo: agent ko "data unavailable" kehna chahiye, numbers nahi banane chahiye
 - [ ] Apni email se subscribe karo: confirm email aata hai, test alert aata hai, aur unsubscribe link kaam karta hai
 - [ ] Health guidance ka Urdu text **khud parh kar** check karo; ghalat ya ajeeb ho to theek karwao
@@ -334,7 +337,7 @@ After implementing: run all tests and a production build, then walk me through d
 **Done checklist:**
 
 - [ ] Phone par home page 3 second mein khulta hai aur AQI saaf dikhta hai
-- [ ] Urdu toggle karne par layout RTL ho jata hai aur font Nastaliq hai
+- [x] Urdu toggle karne par layout RTL ho jata hai aur font Nastaliq hai (Playwright test + browser check)
 - [ ] Dark aur light dono theme mein rang aur text parhne mein aasaan hain
 - [ ] `/accuracy` page asli numbers dikhata hai
 - [ ] Live URL kisi doost ko bhejo; WhatsApp preview mein AQI aaye

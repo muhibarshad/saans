@@ -1,0 +1,11 @@
+{% extends "_base.html.j2" %}
+{% block body %}
+<p>{{ 'آج کی ایئر کوالٹی کی پیش گوئی' if lang == 'ur' else "Today's air-quality outlook for" }} <strong>{{ city }}</strong></p>
+<table style="width:100%;border-collapse:collapse;font-size:14px;">
+  <tr><th align="start">{{ 'وقت' if lang == 'ur' else 'Time' }}</th><th>PM2.5</th><th>AQI</th></tr>
+  {% for h in hours %}
+  <tr><td>{{ h.time }}</td><td align="center">{{ h.pm25 }} ({{ h.p10 }}–{{ h.p90 }})</td><td align="center">{{ h.aqi }}</td></tr>
+  {% endfor %}
+</table>
+<p>{{ advice }}</p>
+{% endblock %}

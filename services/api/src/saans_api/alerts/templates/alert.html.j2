@@ -1,0 +1,13 @@
+{% extends "_base.html.j2" %}
+{% block body %}
+<div style="border-radius:10px;padding:16px;background:{{ color }};color:{{ text_color }};margin-bottom:16px;">
+  <div style="font-size:36px;font-weight:800;">AQI {{ aqi }}</div>
+  <div style="font-size:16px;">{{ category_ur if lang == 'ur' else category }}</div>
+</div>
+{% if lang == 'ur' %}
+<p><strong>{{ city }}</strong> میں اگلے 24 گھنٹوں میں ہوا کا معیار <strong>{{ peak_time }}</strong> کے قریب سب سے خراب ہونے کا امکان ہے: PM2.5 تقریباً <strong>{{ p10 }}–{{ p90 }}</strong> µg/m³ (اندازہ {{ pm25 }})۔</p>
+{% else %}
+<p>Air in <strong>{{ city }}</strong> is forecast to be worst around <strong>{{ peak_time }}</strong>: PM2.5 likely <strong>{{ p10 }}–{{ p90 }}</strong> µg/m³ (best estimate {{ pm25 }}).</p>
+{% endif %}
+<p>{{ advice }}</p>
+{% endblock %}

@@ -18,7 +18,7 @@ build/
 
 # Data / artifacts
 data/
-ml/artifacts/
+# ml/artifacts/ is committed (champion models, ~7 MB) so CI and Docker can predict
 *.parquet
 
 # OS / editors
@@ -29,3 +29,4 @@ ml/artifacts/
 # Node (Phase 4)
 node_modules/
 .next/
+services/api/outbox/

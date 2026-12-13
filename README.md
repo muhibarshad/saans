@@ -1,69 +1,133 @@
-# Saans (سانس)
+# Saans (سانس): air-quality forecasts for Lahore & Punjab
 
-Saans is a real-time PM2.5 and US-AQI forecaster for Lahore and other Punjab cities
-(Faisalabad, Multan, Gujranwala, Rawalpindi, Islamabad).
+Saans forecasts **PM2.5 and US AQI 48 hours ahead** for Lahore and five other Punjab cities.
+It corrects the CAMS global forecast with what local ground sensors actually measure, then
+turns the result into plain advice in **Urdu and English**: on the web, through an AI
+assistant, and as email and phone alerts.
 
-Global models such as CAMS run at about 45 km resolution, so they often get Lahore's
-smog wrong. Saans takes the CAMS forecast and the weather forecast as inputs and learns to
-predict what ground sensors actually measure. The goal is a 48-hour forecast with an
-uncertainty range, simple health advice in Urdu and English, and alerts when the air turns
-unhealthy.
+Global models like CAMS run at ~45 km resolution and miss Lahore's smog badly (hold-out MAE
+73 µg/m³). Saans cuts the 24-hour-ahead error to **38.6 µg/m³: 47% better than CAMS and 28%
+better than "same as now"**.
 
-> **Status:** Phase 1 of 4 (foundation and data pipeline) is done. See [PROGRESS.md](PROGRESS.md).
-> The ML model, API and web app come in later phases.
+> Status: all four phases are built and tested locally; deployment is next
+> ([docs/DEPLOY.md](docs/DEPLOY.md)). Details: [PROGRESS.md](PROGRESS.md).
+> Roman Urdu walkthrough: [docs/GUIDE_ROMAN_URDU.md](docs/GUIDE_ROMAN_URDU.md).
+
+| Home | Forecast | Ask Saans (Urdu) |
+| --- | --- | --- |
+| _screenshot_ | _screenshot_ | _screenshot_ |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Sources
+    OM[Open-Meteo<br/>CAMS + weather]
+    OAQ[OpenAQ v3<br/>ground sensors]
+    FIRMS[NASA FIRMS<br/>fires]
+  end
+  subgraph Hourly["GitHub Actions (hourly)"]
+    C[saans collect-hourly] --> P[saans-ml predict] --> A[saans-api send-alerts]
+  end
+  R["GitHub Actions (weekly)<br/>champion vs challenger retrain"]
+  OM & OAQ & FIRMS --> C
+  C & P & A <--> DB[(PostgreSQL)]
+  R <--> DB
+  DB <--> API[FastAPI /v1<br/>+ Pydantic AI agent]
+  API --> LLM[gpt-4o-mini<br/>tool calls only]
+  A --> MAIL[SMTP email] & PUSH[Web Push]
+  API <--> WEB[Next.js web app<br/>EN/UR · PWA]
+```
+
+## Model results (Lahore, 60-day hold-out in smog season)
+
+| Horizon | Champion | MAE µg/m³ | vs persistence | vs raw CAMS | P10–P90 coverage |
+| --- | --- | --- | --- | --- | --- |
+| 1 h | Ridge | 13.2 | −16% | −82% | 78% |
+| 6 h | Ridge | 34.7 | −48% | −52% | 63% |
+| 24 h | LightGBM (Optuna) | **38.6** | **−28%** | **−47%** | 74% |
+| 48 h | LightGBM (Optuna) | 39.9 | −35% | −45% | 74% |
+
+The 8 models compared were Linear, Ridge, Polynomial, SVR, Decision Tree, Random Forest,
+HistGradientBoosting and LightGBM. The champion was picked on walk-forward CV only, and the
+hold-out was never used for selection. Full tables: [ml/reports/model_comparison.md](ml/reports/model_comparison.md),
+model card: [ml/reports/MODEL_CARD.md](ml/reports/MODEL_CARD.md).
+
+## Features
+
+- **Forecast:** direct models for horizons 1–48 h with P10–P90 quantile ranges, and a
+  leakage test for every horizon.
+- **Data pipeline:** resumable backfill, hourly collection, idempotent upserts, retries,
+  rate limiting, and a data quality report.
+- **AI assistant:** answers in English, Urdu (Nastaliq) or Roman Urdu. Every number comes
+  from a tool call, and a grounding check flags anything else. Cost is capped per question.
+- **Health guidance:** fixed text based on US EPA advice, covering 6 categories × 5 groups
+  in English and Urdu. It is not medical advice.
+- **Alerts:** double-opt-in email (SMTP) and Web Push, at most one alert per 12 h, plus an
+  optional 7 AM digest.
+- **Web app:** dark-first and mobile-first, with RTL Urdu, a city map, an honest
+  `/accuracy` page, per-city WhatsApp preview images, and installation as a PWA.
 
 ## Quick start
 
-You need Python 3.12, [uv](https://docs.astral.sh/uv/) and Docker.
+You need Python 3.12 + [uv](https://docs.astral.sh/uv/), Docker, Node 24 + pnpm.
 
 ```bash
-git clone <this repo> saans && cd saans
-cp .env.example .env              # then add your OPENAQ_API_KEY
-uv sync                           # install the Python workspace
-docker compose up -d              # start Postgres 16
-uv run saans migrate              # create tables and seed the 6 cities
-uv run saans backfill --since 2022-08-01 --city lahore
-uv run saans collect-hourly       # last 48 h plus next 48 h
-uv run saans quality-report --city lahore
-uv run pytest                     # optional: run the tests
+cp .env.example .env                 # add OPENAQ_API_KEY (and LLM_API_KEY for chat)
+uv sync && docker compose up -d && uv run saans migrate
+uv run saans backfill --since 2022-08-01 --city lahore   # resumable; ~1–2 h
+uv run saans-ml compare --city lahore                    # train + register champions (~35 min CPU)
+uv run saans-ml predict --city lahore                    # 48 h forecast
+uv run saans-api serve                                   # http://127.0.0.1:8000/docs
+cd apps/web && pnpm install && pnpm dev                  # http://localhost:3000
 ```
 
-`backfill` can be stopped and restarted at any point. Finished chunks are recorded in
-`ingestion_runs` and skipped on the next run. OpenAQ allows 60 requests per minute, so a
-full Lahore backfill (about 100 sensors) takes roughly 30–40 minutes.
+No GPU is needed.
 
-## What gets collected
+| CLI | Commands |
+| --- | --- |
+| `saans` | `migrate`, `backfill`, `collect-hourly`, `quality-report` |
+| `saans-ml` | `build-dataset`, `compare`, `predict`, `retrain` |
+| `saans-api` | `serve`, `send-alerts`, `gen-vapid`, `export-openapi` |
 
-| Table | Source | Notes |
-| --- | --- | --- |
-| `cams_hourly` | Open-Meteo Air Quality (CAMS global) | PM2.5 and PM10, from 2022-08-04 |
-| `weather_hourly` | Open-Meteo Historical + Forecast API | Temperature, RH, dew point, pressure, rain, wind, boundary-layer height |
-| `ground_pm25_hourly` | OpenAQ v3 | Measured hourly PM2.5 for every sensor within 25 km |
-| `openaq_sensors` | OpenAQ v3 | Sensor metadata (provider, distance, first and last seen) |
-| `fire_counts_daily` | NASA FIRMS (optional) | VIIRS hotspots within 150 km |
-| `ingestion_runs` | — | One row per job chunk: status, row count, error |
+## Repository layout
 
-All timestamps are stored in UTC and shown in Pakistan time (PKT) only for display.
+```
+packages/core/   settings, SQLAlchemy models, API clients, Alembic migrations
+pipelines/       data ingestion CLI
+ml/              features, models, validation, registry, reports, artifacts
+services/api/    FastAPI, agent, alerts (+ Dockerfile)
+apps/web/        Next.js 16 app
+tests/           pytest (API fixtures recorded, real Postgres)
+docs/            spec, deploy guide, Roman Urdu guide
+```
 
-## Running it on a schedule
+## Quality
 
-`.github/workflows/collect.yml` runs `saans collect-hourly` every hour. Add these
-repository secrets: `DATABASE_URL` (for example a Neon connection string), `OPENAQ_API_KEY`
-and, optionally, `FIRMS_MAP_KEY`.
+```bash
+uv run ruff check . && uv run mypy && uv run pytest        # 156 tests
+cd apps/web && pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e
+```
 
-## Data sources and attribution
+CI runs all of the above on every push.
 
-- **CAMS**: air-quality forecasts from the Copernicus Atmosphere Monitoring Service,
-  delivered through [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api).
-  Contains modified Copernicus Atmosphere Monitoring Service information. Neither the
-  European Commission nor ECMWF is responsible for any use of this information.
-- **Open-Meteo**: weather and air-quality data by [Open-Meteo.com](https://open-meteo.com/),
-  licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- **OpenAQ**: ground measurements via [OpenAQ](https://openaq.org/). Each location's data
-  stays under its original provider's licence (for example the US Department of State
-  AirNow program, AirGradient and Hawanama).
-- **NASA FIRMS** (optional): fire data from NASA's Fire Information for Resource
-  Management System (FIRMS), part of NASA's Earth Science Data and Information System
-  (ESDIS).
+## How I built this
 
-Saans gives information only. It is not medical advice.
+The work went in four phases, each planned first and checked against a "done" checklist:
+
+1. A data platform that can be trusted: idempotent, resumable, and quality-reported.
+2. An honest ML comparison against strong baselines, using walk-forward validation, before any UI.
+3. An API and agent that cannot invent numbers, with fixed health text.
+4. A web app built for a phone on a smoggy morning.
+
+## Data sources & attribution
+
+- **CAMS**: Copernicus Atmosphere Monitoring Service forecasts via
+  [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api). Contains modified Copernicus
+  information; neither the European Commission nor ECMWF is responsible for any use of it.
+- **Open-Meteo**: weather and air-quality APIs, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **OpenAQ**: ground measurements; each location keeps its provider's licence
+  (US Department of State AirNow, AirGradient, Clarity, …).
+- **NASA FIRMS**: LANCE FIRMS fire data, operated by NASA ESDIS (optional).
+
+Saans gives general information only and is **not medical advice**.

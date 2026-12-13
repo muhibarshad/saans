@@ -15,14 +15,14 @@ CAMS global forecast with ground-sensor (OpenAQ) measurements. Full spec:
 ## Folder map
 
 ```
-apps/web/            Next.js frontend (Phase 4, placeholder)
-services/api/        FastAPI backend (Phase 3; package skeleton only)
+apps/web/            Next.js 16 app (pnpm; next-intl en/ur RTL, TanStack Query, Recharts)
+services/api/        saans_api: FastAPI /v1, Pydantic AI agent, SMTP + web-push alerts
 packages/core/       saans_core: settings, db models, repository, API clients, alembic
 pipelines/           saans_pipelines: `saans` CLI (backfill, collect-hourly, quality-report)
-ml/                  Forecasting models (Phase 2, placeholder)
+ml/                  saans_ml: `saans-ml` CLI (build-dataset, compare, predict, retrain)
 tests/               pytest; recorded API fixtures in tests/fixtures/
-docs/                Project spec
-.github/workflows/   collect.yml (hourly), ci.yml (lint/type/test)
+docs/                PROJECT_SPEC, DEPLOY, GUIDE_ROMAN_URDU
+.github/workflows/   collect.yml (hourly), retrain.yml (weekly), ci.yml (py + web)
 ```
 
 ## Commands (run from repo root)
@@ -38,6 +38,11 @@ uv run ruff check . && uv run ruff format --check .      # lint
 uv run mypy                               # strict type check
 uv run pytest                             # tests (DB tests need docker compose)
 uv run alembic -c packages/core/alembic.ini revision --autogenerate -m "msg"  # new migration
+uv run saans-ml compare --city lahore     # model comparison + register champions
+uv run saans-ml predict --city lahore     # write 48 h forecast
+uv run saans-api serve                    # API on :8000 (/docs)
+uv run saans-api export-openapi && (cd apps/web && pnpm gen:api)  # refresh TS types
+cd apps/web && pnpm dev | pnpm lint | pnpm typecheck | pnpm test | pnpm test:e2e
 ```
 
 ## Code style
@@ -52,6 +57,8 @@ uv run alembic -c packages/core/alembic.ini revision --autogenerate -m "msg"  # 
 - HTTP: async httpx through `saans_core.clients.base.get_with_retry` (tenacity backoff).
   Check the official API docs before adding or changing a field; never guess names.
 - Tests: respx + recorded fixtures for clients; real Postgres for DB behaviour.
+- LLM budget is tiny: tests use pydantic-ai TestModel/FunctionModel, never a real model.
+  The agent may only state numbers that came from its tools; guidance text is fixed.
 
 ## Data sources
 
