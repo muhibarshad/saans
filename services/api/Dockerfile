@@ -11,7 +11,7 @@ COPY ml/pyproject.toml ml/pyproject.toml
 COPY ml/src ml/src
 COPY services/api/pyproject.toml services/api/pyproject.toml
 COPY services/api/src services/api/src
-RUN --mount=type=cache,id=s/f43aa998-65e5-4d6b-8265-59a2b8982dce-uv,target=/root/.cache/uv \
+RUN \
     uv sync --frozen --no-dev --package saans-api
 
 FROM python:3.12-slim AS runtime
