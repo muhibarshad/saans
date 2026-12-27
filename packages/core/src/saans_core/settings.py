@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import Literal
 
 from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -11,8 +10,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 _OPTIONAL_FIELDS = (
     "openaq_api_key",
     "firms_map_key",
-    "llm_api_key",
-    "llm_model",
     "alert_from_email",
     "vapid_public_key",
     "vapid_private_key",
@@ -34,9 +31,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://saans:saans@localhost:5432/saans"
     openaq_api_key: SecretStr | None = None
     firms_map_key: SecretStr | None = None
-    llm_provider: Literal["anthropic", "openai", "gemini"] = "openai"
-    llm_api_key: SecretStr | None = None
-    llm_model: str | None = None
+    # No server-side LLM key: the chat assistant only runs with the visitor's own key, sent
+    # per request (see saans_api.agent.agent.build_model). Old LLM_* env vars are ignored.
     # Email alerts over plain SMTP (Gmail app password, Brevo, Mailtrap, ...).
     smtp_host: str | None = None
     smtp_port: int = 587

@@ -73,7 +73,7 @@ model card: [ml/reports/MODEL_CARD.md](ml/reports/MODEL_CARD.md).
 You need Python 3.12 + [uv](https://docs.astral.sh/uv/), Docker, Node 24 + pnpm.
 
 ```bash
-cp .env.example .env                 # add OPENAQ_API_KEY (and LLM_API_KEY for chat)
+cp .env.example .env                 # add OPENAQ_API_KEY (chat uses the visitor's own key, added in the website)
 uv sync && docker compose up -d && uv run saans migrate
 uv run saans backfill --since 2022-08-01 --city lahore   # resumable; ~1–2 h
 uv run saans-ml compare --city lahore                    # train + register champions (~35 min CPU)

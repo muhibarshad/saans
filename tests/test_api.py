@@ -302,6 +302,62 @@ def test_invented_number_is_flagged(seeded: Engine, api_settings: Settings) -> N
     assert events[-1]["grounded"] is False
 
 
+def _no_model_client(seeded: Engine, api_settings: Settings) -> TestClient:
+    """The production setup: the agent has no model and no server-side key."""
+    limiter.enabled = False
+    app = create_app(api_settings)
+    app.dependency_overrides[db_engine] = lambda: seeded
+    return TestClient(app)
+
+
+def test_chat_without_visitor_key_spends_nothing(seeded: Engine, api_settings: Settings) -> None:
+    with _no_model_client(seeded, api_settings) as c:
+        events = _sse_events(c.post("/v1/chat", json={"message": "aaj hawa kaisi hai?"}).text)
+    assert events == [{**events[0], "type": "error", "code": "key_required"}]
+
+
+def test_chat_rejects_unknown_provider(seeded: Engine, api_settings: Settings) -> None:
+    with _no_model_client(seeded, api_settings) as c:
+        r = c.post(
+            "/v1/chat",
+            json={"message": "hi"},
+            headers={"X-LLM-Key": "k", "X-LLM-Provider": "nope"},
+        )
+    assert _sse_events(r.text)[0]["code"] == "key_invalid"
+
+
+def test_chat_uses_the_visitors_key(
+    seeded: Engine, api_settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from saans_api.routers import chat as chat_mod
+
+    seen: list[tuple[str, str]] = []
+
+    def fake_build(provider: str, key: str) -> TestModel:
+        seen.append((provider, key))
+        return TestModel()
+
+    monkeypatch.setattr(chat_mod, "build_model", fake_build)
+    with _no_model_client(seeded, api_settings) as c:
+        r = c.post(
+            "/v1/chat",
+            json={"message": "kal jogging kab karun?"},
+            headers={"X-LLM-Key": "visitor-key", "X-LLM-Provider": "gemini"},
+        )
+    assert seen == [("gemini", "visitor-key")]
+    assert _sse_events(r.text)[-1]["type"] == "done"
+
+
+def test_build_model_uses_only_the_given_key() -> None:
+    from saans_api.agent.agent import build_model
+
+    with pytest.raises(ValueError):
+        build_model("openai", "   ")
+    with pytest.raises(ValueError):
+        build_model("other", "k")
+    assert build_model("anthropic", "k").model_name == "claude-haiku-4-5"
+
+
 def test_tools_report_unavailable_instead_of_guessing(db: Engine) -> None:
     from saans_api.agent import tools
 

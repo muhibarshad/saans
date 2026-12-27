@@ -65,14 +65,12 @@ Generate them once: if you change them, every existing browser subscription stop
 1. Render → New → **Web Service** → connect the GitHub repo.
 2. Runtime: **Docker**. Dockerfile path: `services/api/Dockerfile`. Docker context: repo root (`.`).
 3. Health check path: `/v1/health`. Instance: Free (sleeps after 15 min idle) or Starter.
-4. Environment variables:
+4. Environment variables (no LLM key: the chat assistant runs only on each visitor's own
+   key, added in the website and sent with their requests; nothing of yours is spent):
 
    | Name | Value |
    | --- | --- |
    | `DATABASE_URL` | Neon **pooled** URL |
-   | `LLM_PROVIDER` | `openai` |
-   | `LLM_MODEL` | `gpt-4o-mini` |
-   | `LLM_API_KEY` | your new OpenAI key (set a monthly budget limit in the OpenAI dashboard!) |
    | `APP_SECRET_KEY` | `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
    | `PUBLIC_API_URL` | `https://<your-service>.onrender.com` |
    | `WEB_ORIGIN` | `https://<your-app>.vercel.app` (CORS) |

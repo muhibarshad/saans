@@ -80,7 +80,28 @@
     "s4": "Aaj shaam ki AQI kitni hogi?",
     "you": "You",
     "bot": "Saans",
-    "new": "New chat"
+    "new": "New chat",
+    "keyRequired": "Add your own AI key above to start chatting.",
+    "keyInvalid": "Your API key didn't work. Check the key (and that it has credit), then try again.",
+    "key": {
+      "title": "Use your own AI key",
+      "why": "Ask Saans runs on an AI model. To keep Saans free for everyone, the assistant only works with your own API key. Forecasts, charts and alerts work without any key.",
+      "privacy": "Your key is saved only in this browser. It is sent with each question, through Saans, to the provider you pick, and is never stored or logged on our server.",
+      "provider": "Provider",
+      "providers": {
+        "gemini": "Google Gemini",
+        "openai": "OpenAI",
+        "anthropic": "Anthropic"
+      },
+      "label": "API key",
+      "placeholder": "Paste your key",
+      "getKey": "Get a {provider} key",
+      "save": "Save key",
+      "remove": "Remove key",
+      "cancel": "Cancel",
+      "change": "Your key",
+      "rest": "Any charges for your questions go to your own provider account. You can remove the key any time."
+    }
   },
   "accuracy": {
     "title": "How accurate are we?",

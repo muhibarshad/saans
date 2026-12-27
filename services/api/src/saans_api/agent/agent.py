@@ -1,9 +1,9 @@
-"""The Saans air-quality agent (Pydantic AI, provider chosen by LLM_PROVIDER / LLM_MODEL)."""
+"""The Saans air-quality agent (Pydantic AI). Runs only on the visitor's own API key."""
 
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, Literal
 
 from pydantic_ai import Agent, RunContext
 from pydantic_ai.models import Model
@@ -12,7 +12,6 @@ from pydantic_ai.usage import UsageLimits
 
 from saans_api.agent import tools
 from saans_api.agent.tools import AgentDeps
-from saans_core.settings import Settings
 
 SYSTEM_PROMPT = """\
 You are Saans (سانس), a friendly air-quality assistant for Lahore and other Punjab cities.
@@ -44,26 +43,34 @@ MODEL_SETTINGS: ModelSettings = {"max_tokens": 400, "temperature": 0.3}
 USAGE_LIMITS = UsageLimits(request_limit=6, total_tokens_limit=12_000)
 
 
-def build_model(settings: Settings) -> Model | str:
-    """Resolve LLM_PROVIDER + LLM_MODEL. Only OpenAI is wired (cheapest: gpt-4o-mini)."""
-    if settings.llm_api_key is None:
-        raise RuntimeError("LLM_API_KEY is not set")
-    model_name = settings.llm_model or "gpt-4o-mini"
-    key = settings.llm_api_key.get_secret_value()
-    if settings.llm_provider == "openai":
-        from pydantic_ai.models.openai import OpenAIChatModel
-        from pydantic_ai.providers.openai import OpenAIProvider
+Provider = Literal["openai", "gemini", "anthropic"]
 
-        return OpenAIChatModel(model_name, provider=OpenAIProvider(api_key=key))
-    if settings.llm_provider == "anthropic":
-        from pydantic_ai.models.anthropic import AnthropicModel
-        from pydantic_ai.providers.anthropic import AnthropicProvider
+# Visitors bring their own key; Saans never uses a key of its own. All three providers are
+# reached through their OpenAI-compatible endpoints, so no extra SDKs are needed.
+_PROVIDERS: dict[str, tuple[str | None, str]] = {
+    "openai": (None, "gpt-4o-mini"),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/", "gemini-2.5-flash"),
+    "anthropic": ("https://api.anthropic.com/v1/", "claude-haiku-4-5"),
+}
+MAX_KEY_LENGTH = 300
 
-        return AnthropicModel(model_name, provider=AnthropicProvider(api_key=key))
-    from pydantic_ai.models.google import GoogleModel
-    from pydantic_ai.providers.google import GoogleProvider
 
-    return GoogleModel(model_name, provider=GoogleProvider(api_key=key))
+def build_model(provider: str, api_key: str) -> Model:
+    """Model for one chat request, built from the visitor's own key.
+
+    The key lives only in this object for the length of the request: it is never stored,
+    logged or written to the database.
+    """
+    if provider not in _PROVIDERS:
+        raise ValueError(f"unknown provider: {provider}")
+    key = api_key.strip()
+    if not key or len(key) > MAX_KEY_LENGTH:
+        raise ValueError("invalid key")
+    from pydantic_ai.models.openai import OpenAIChatModel
+    from pydantic_ai.providers.openai import OpenAIProvider
+
+    base_url, model_name = _PROVIDERS[provider]
+    return OpenAIChatModel(model_name, provider=OpenAIProvider(base_url=base_url, api_key=key))
 
 
 def create_agent(model: Model | str | None = None) -> Agent[AgentDeps, str]:
