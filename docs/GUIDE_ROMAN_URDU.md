@@ -52,7 +52,7 @@ ke liye kya ehtiyaat karni hai, aur school/office apna plan bana sakein.
 
 ```bash
 cd saans
-cp .env.example .env          # phir .env mein apni keys daalein (OPENAQ_API_KEY, LLM_API_KEY ...)
+cp .env.example .env          # phir .env mein apni keys daalein (OPENAQ_API_KEY ...)
 uv sync                       # Python packages install
 docker compose up -d          # Postgres database start
 uv run saans migrate          # database tables banayein
@@ -348,6 +348,6 @@ Pages: `/` (home), `/map`, `/chat`, `/accuracy`, `/alerts`, `/about`, `/city/[sl
 | OpenAQ 500/408 errors | Unki server ki masla; retry khud hota hai, baad mein dobara chalayein |
 | `/v1/health` "degraded" | Ground data purana; `saans collect-hourly` chalayein |
 | Forecast 404 | `saans-ml predict --city lahore` chalayein |
-| Chat "unavailable" | `.env` mein `LLM_API_KEY` check karein; OpenAI billing/limit |
+| Chat "key shamil karein" | Chat sirf visitor ki apni API key se chalti hai (website ke Ask Saans page par). Server par koi key nahi |
 | Website "API se rabta nahi" | API chal rahi hai? `NEXT_PUBLIC_API_URL` sahi hai? |
 | Tests DB error | `docker compose up -d` (Postgres chalu hona chahiye) |

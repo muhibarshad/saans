@@ -1,7 +1,7 @@
 export type ChatEvent =
   | { type: "token"; text: string }
   | { type: "done"; session_id: string; grounded: boolean }
-  | { type: "error"; message: string };
+  | { type: "error"; code?: "key_required" | "key_invalid" | "unavailable"; message: string };
 
 /** Parse a Server-Sent Events byte stream into JSON events (one per `data:` line). */
 export async function* readSse(body: ReadableStream<Uint8Array>): AsyncGenerator<ChatEvent> {

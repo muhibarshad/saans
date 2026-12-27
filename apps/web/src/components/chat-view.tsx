@@ -1,11 +1,13 @@
 "use client";
 
-import { AlertTriangle, RotateCcw, Send } from "lucide-react";
+import { AlertTriangle, KeyRound, RotateCcw, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { LlmKeyPanel } from "@/components/llm-key-panel";
 import { Button } from "@/components/ui/button";
 import { useCity } from "@/hooks/use-city";
+import { useLlmKey } from "@/hooks/use-llm-key";
 import { API_URL } from "@/lib/api";
 import { readSse } from "@/lib/sse";
 import { cn } from "@/lib/utils";
@@ -25,6 +27,9 @@ function dirFor(text: string): "rtl" | "ltr" {
 export function ChatView() {
   const t = useTranslations("chat");
   const [city] = useCity();
+  const [llmKey, setLlmKey] = useLlmKey();
+  const [editingKey, setEditingKey] = useState(false);
+  const showKeyForm = !llmKey || editingKey;
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,6 +44,10 @@ export function ChatView() {
   async function ask(text: string) {
     const q = text.trim();
     if (!q || busy) return;
+    if (!llmKey) {
+      setEditingKey(true);
+      return;
+    }
     setInput("");
     setBusy(true);
     setMessages((m) => [...m, { role: "user", text: q }, { role: "bot", text: "" }]);
@@ -47,7 +56,11 @@ export function ChatView() {
     try {
       const res = await fetch(`${API_URL}/v1/chat`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-LLM-Key": llmKey.key,
+          "X-LLM-Provider": llmKey.provider,
+        },
         body: JSON.stringify({ message: q, session_id: sessionId.current, city }),
       });
       if (!res.ok || !res.body) throw new Error(String(res.status));
@@ -56,7 +69,11 @@ export function ChatView() {
         else if (ev.type === "done") {
           sessionId.current = ev.session_id;
           update((m) => ({ ...m, grounded: ev.grounded }));
-        } else update((m) => ({ ...m, text: t("error"), error: true }));
+        } else {
+          const msg =
+            ev.code === "key_invalid" ? t("keyInvalid") : ev.code === "key_required" ? t("keyRequired") : t("error");
+          update((m) => ({ ...m, text: msg, error: true }));
+        }
       }
     } catch {
       update((m) => ({ ...m, text: t("error"), error: true }));
@@ -77,16 +94,35 @@ export function ChatView() {
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("intro")}</p>
         </div>
-        {messages.length > 0 && (
-          <Button variant="ghost" size="sm" onClick={() => { setMessages([]); sessionId.current = null; }} className="gap-1">
-            <RotateCcw className="size-4" aria-hidden />
-            {t("new")}
-          </Button>
-        )}
+        <div className="flex shrink-0 gap-1">
+          {llmKey && !editingKey && (
+            <Button variant="ghost" size="sm" onClick={() => setEditingKey(true)} className="gap-1">
+              <KeyRound className="size-4" aria-hidden />
+              {t("key.change")}
+            </Button>
+          )}
+          {messages.length > 0 && (
+            <Button variant="ghost" size="sm" onClick={() => { setMessages([]); sessionId.current = null; }} className="gap-1">
+              <RotateCcw className="size-4" aria-hidden />
+              {t("new")}
+            </Button>
+          )}
+        </div>
       </div>
 
+      {showKeyForm && (
+        <LlmKeyPanel
+          current={llmKey}
+          onSave={(v) => {
+            setLlmKey(v);
+            setEditingKey(false);
+          }}
+          onCancel={llmKey ? () => setEditingKey(false) : undefined}
+        />
+      )}
+
       <div className="flex-1 space-y-3" aria-live="polite" aria-busy={busy}>
-        {messages.length === 0 && (
+        {messages.length === 0 && llmKey && (
           <div>
             <p className="mb-2 text-sm text-muted-foreground">{t("suggestions")}</p>
             <div className="flex flex-wrap gap-2">
@@ -137,13 +173,14 @@ export function ChatView() {
           id="chat-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={t("placeholder")}
+          placeholder={llmKey ? t("placeholder") : t("keyRequired")}
+          disabled={!llmKey}
           maxLength={1000}
           dir="auto"
           autoComplete="off"
           className="h-10 flex-1 bg-transparent px-2 text-base outline-none"
         />
-        <Button type="submit" disabled={busy || !input.trim()} aria-label={t("send")} className="h-10 gap-1 px-4">
+        <Button type="submit" disabled={busy || !input.trim() || !llmKey} aria-label={t("send")} className="h-10 gap-1 px-4">
           <Send className="size-4 rtl:-scale-x-100" aria-hidden />
         </Button>
       </form>

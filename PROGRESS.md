@@ -1,5 +1,17 @@
 # Saans: Progress
 
+## Update 2026-12-27: chat runs only on the visitor's own key
+
+The assistant no longer uses any server-side LLM key, so visitors can't spend the owner's
+credits. On **Ask Saans** a visitor picks Google Gemini, OpenAI or Anthropic and pastes their
+own key. It is kept only in their browser (localStorage) and sent with each question in the
+`X-LLM-Key` / `X-LLM-Provider` headers; the API builds a model for that one request (all three
+via their OpenAI-compatible endpoints, so no new dependencies) and never stores or logs it
+(provider errors are logged by status code only). Without a key, `/v1/chat` returns a
+`key_required` event and calls no model. Forecasts, charts, map and alerts need no key.
+`LLM_PROVIDER` / `LLM_API_KEY` / `LLM_MODEL` env vars are removed from settings and ignored.
+Tests: `tests/test_api.py` (no key, bad provider, visitor key used), `use-llm-key.test.ts`.
+
 Last updated: 2026-12-13. Phases 1–4 are built and tested locally. **Deployment has not been
 done** (by request): follow `docs/DEPLOY.md`. A Roman Urdu walkthrough of everything is in
 `docs/GUIDE_ROMAN_URDU.md`.

@@ -16,7 +16,7 @@ from slowapi.errors import RateLimitExceeded
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from saans_api import __version__
-from saans_api.agent.agent import build_model, create_agent
+from saans_api.agent.agent import create_agent
 from saans_api.agent.tools import AgentDeps
 from saans_api.queries import NotFoundError
 from saans_api.ratelimit import limiter
@@ -56,14 +56,6 @@ def _install_error_handlers(app: FastAPI) -> None:
         return _error(500, "internal_error", "Something went wrong.")
 
 
-def _default_agent(settings: Settings) -> Agent[AgentDeps, str]:
-    try:
-        return create_agent(build_model(settings))
-    except RuntimeError as exc:
-        logger.warning("chat disabled: %s", exc)
-        return create_agent(None)
-
-
 def create_app(
     settings: Settings | None = None, agent: Agent[AgentDeps, str] | None = None
 ) -> FastAPI:
@@ -76,7 +68,8 @@ def create_app(
         "air-quality assistant and alerts. Not medical advice.",
     )
     app.state.limiter = limiter
-    app.state.agent = agent or _default_agent(settings)
+    # The agent has no model of its own: each chat request brings the visitor's key.
+    app.state.agent = agent or create_agent(None)
     origins = {settings.web_origin, "http://localhost:3000", "http://127.0.0.1:3000"}
     app.add_middleware(
         CORSMiddleware,

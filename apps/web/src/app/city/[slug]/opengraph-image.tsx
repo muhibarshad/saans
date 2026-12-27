@@ -30,11 +30,11 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         <div style={{ fontSize: 40, fontWeight: 700, display: "flex" }}>Saans · {name}</div>
         {cur && style ? (
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontSize: 200, fontWeight: 800, lineHeight: 1 }}>AQI {cur.aqi}</div>
-            <div style={{ fontSize: 64, fontWeight: 600 }}>{style.name}</div>
+            <div style={{ fontSize: 200, fontWeight: 800, lineHeight: 1, display: "flex" }}>{`AQI ${cur.aqi}`}</div>
+            <div style={{ fontSize: 64, fontWeight: 600, display: "flex" }}>{style.name}</div>
           </div>
         ) : (
-          <div style={{ fontSize: 80, fontWeight: 700 }}>Air quality forecast</div>
+          <div style={{ fontSize: 80, fontWeight: 700, display: "flex" }}>Air quality forecast</div>
         )}
         <div style={{ fontSize: 30, display: "flex" }}>
           {cur ? `PM2.5 ${Math.round(cur.pm25)} µg/m³ · 48-hour forecast` : "PM2.5 forecasts for Punjab"}
