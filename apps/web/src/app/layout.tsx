@@ -7,7 +7,6 @@ import { CopyGuard } from "@/components/copy-guard";
 import { Providers } from "@/components/providers";
 import { ServiceWorker } from "@/components/service-worker";
 import { SiteHeader } from "@/components/site-header";
-import { Watermark } from "@/components/watermark";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
@@ -90,7 +89,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               </p>
               <p>{t("copyright", { year: new Date().getFullYear() })}</p>
             </footer>
-            <Watermark />
             <CopyGuard />
             <ServiceWorker />
           </Providers>
