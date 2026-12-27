@@ -131,6 +131,20 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Copy deterrent (with CopyGuard): no text selection outside form fields. */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  img,
+  svg {
+    -webkit-user-drag: none;
   }
   html {
     @apply font-sans;

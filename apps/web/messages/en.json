@@ -161,6 +161,8 @@
   },
   "footer": {
     "disclaimer": "Not medical advice.",
-    "data": "Data: CAMS (Copernicus), Open-Meteo, OpenAQ, NASA FIRMS"
+    "data": "Data: CAMS (Copernicus), Open-Meteo, OpenAQ, NASA FIRMS",
+    "madeBy": "Made with care by <name>Muhib Arshad</name>",
+    "copyright": "© {year} Muhib Arshad. All rights reserved."
   }
 }

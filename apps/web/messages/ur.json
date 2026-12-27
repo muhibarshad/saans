@@ -161,6 +161,8 @@
   },
   "footer": {
     "disclaimer": "طبی مشورہ نہیں۔",
-    "data": "ڈیٹا: CAMS (Copernicus)، Open-Meteo، OpenAQ، NASA FIRMS"
+    "data": "ڈیٹا: CAMS (Copernicus)، Open-Meteo، OpenAQ، NASA FIRMS",
+    "madeBy": "<name>Muhib Arshad</name> نے محبت سے بنایا",
+    "copyright": "© {year} Muhib Arshad۔ جملہ حقوق محفوظ ہیں۔"
   }
 }
