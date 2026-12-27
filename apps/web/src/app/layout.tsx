@@ -3,9 +3,11 @@ import { Inter, Noto_Nastaliq_Urdu } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 
+import { CopyGuard } from "@/components/copy-guard";
 import { Providers } from "@/components/providers";
 import { ServiceWorker } from "@/components/service-worker";
 import { SiteHeader } from "@/components/site-header";
+import { Watermark } from "@/components/watermark";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
@@ -17,6 +19,7 @@ const nastaliq = Noto_Nastaliq_Urdu({
   preload: false,
 });
 
+const AUTHOR_URL = "https://github.com/muhibarshad";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,6 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${t("name")} · ${t("tagline")}`, template: `%s · ${t("name")}` },
     description: t("description"),
     applicationName: "Saans",
+    authors: [{ name: "Muhib Arshad", url: AUTHOR_URL }],
+    creator: "Muhib Arshad",
     appleWebApp: { capable: true, title: "Saans", statusBarStyle: "black-translucent" },
     openGraph: { siteName: "Saans", type: "website" },
     icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
@@ -69,7 +74,24 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <footer className="border-t py-6 text-center text-xs text-muted-foreground">
               <p>{t("disclaimer")}</p>
               <p className="font-latin">{t("data")}</p>
+              <p className="mt-3 text-sm text-foreground/80">
+                {t.rich("madeBy", {
+                  name: (chunks) => (
+                    <a
+                      href={AUTHOR_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-latin font-semibold text-foreground underline-offset-4 hover:underline"
+                    >
+                      {chunks}
+                    </a>
+                  ),
+                })}
+              </p>
+              <p>{t("copyright", { year: new Date().getFullYear() })}</p>
             </footer>
+            <Watermark />
+            <CopyGuard />
             <ServiceWorker />
           </Providers>
         </NextIntlClientProvider>
