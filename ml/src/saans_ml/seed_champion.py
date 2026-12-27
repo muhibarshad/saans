@@ -10,6 +10,7 @@ import logging
 import sys
 
 import joblib
+import typer
 from sqlalchemy import select
 
 from saans_core.db.models import ModelVersion
@@ -30,11 +31,11 @@ def main(city: str = "lahore") -> None:
             )
         ).first()
     if exists:
-        print(f"champion already registered for {city}")
+        typer.echo(f"champion already registered for {city}")
         return
     versions = sorted(p for p in (ARTIFACTS_DIR / city).iterdir() if p.is_dir())
     if not versions:
-        print(f"no bundled models for {city}")
+        typer.echo(f"no bundled models for {city}")
         return
     latest = versions[-1]
     bundles = {}
@@ -42,7 +43,7 @@ def main(city: str = "lahore") -> None:
         b = joblib.load(f)
         bundles[b.horizon] = b
     register(engine, city, latest.name, bundles, champion=True)
-    print(f"registered {city} {latest.name} as champion ({len(bundles)} horizons)")
+    typer.echo(f"registered {city} {latest.name} as champion ({len(bundles)} horizons)")
 
 
 if __name__ == "__main__":
